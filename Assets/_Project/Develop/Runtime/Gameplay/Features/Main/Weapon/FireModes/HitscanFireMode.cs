@@ -35,8 +35,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
                 context.HitImpacts,
                 out Vector3 endPoint);
 
-            Vector3 tracerStart = context.FirePoint != null
-                ? context.FirePoint.position
+            Vector3 tracerStart = context.VisualMuzzle != null
+                ? context.VisualMuzzle.position
                 : origin;
             context.Tracers.Play(tracerStart, endPoint, context.AimCamera);
         }

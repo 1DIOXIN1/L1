@@ -59,12 +59,15 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
 
         private void ApplyDecalColor(Color color)
         {
-            color.a = 1f;
+            float opacity = color.a;
+            color = Color.Lerp(Color.white, color, 0.15f);
+            color.a = opacity;
             for (int i = 0; i < decalRenderers.Length; i++)
             {
                 Renderer renderer = decalRenderers[i];
                 renderer.GetPropertyBlock(_decalPropertyBlock);
                 _decalPropertyBlock.SetColor("_Color", color);
+                _decalPropertyBlock.SetColor("_BaseColor", color);
                 renderer.SetPropertyBlock(_decalPropertyBlock);
             }
         }

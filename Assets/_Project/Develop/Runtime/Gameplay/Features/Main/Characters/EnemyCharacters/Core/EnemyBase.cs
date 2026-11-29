@@ -504,7 +504,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 yield break;
             }
 
-            EnemyDeathFade fade = new EnemyDeathFade(renderers, _context.Config.DeathFadeSeconds);
+            using EnemyDeathFade fade = new EnemyDeathFade(renderers, _context.Config.DeathFadeSeconds);
             while (fade.Tick(Time.deltaTime) == false)
                 yield return null;
 

@@ -19,6 +19,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         private readonly BulletTracerService _tracers;
 
         private Camera _aimCamera;
+        private Func<Transform> _visualMuzzle;
+        private Func<Action, bool> _scheduleShot;
         private Func<bool> _isAimingProvider;
         private int _magazineBonus;
         private float _spreadScale = 1f;
@@ -65,6 +67,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         public bool CanShoot => IsReloading == false && Ammo > 0 && Time.time >= _nextShotTime;
         public bool IsReloading => _reloadEndTime > 0f && Time.time < _reloadEndTime;
         public bool IsAutomatic => _config.IsAutomatic;
+        public float ChargeNormalized => Mathf.Clamp01(1f - (_nextShotTime - Time.time) / Mathf.Max(_config.FireInterval, .01f));
+        public float ReloadDuration => _config.ReloadDuration;
+
+        public void SetVisualMuzzle(Func<Transform> visualMuzzle) => _visualMuzzle = visualMuzzle;
+        public void SetShotScheduler(Func<Action, bool> scheduleShot) => _scheduleShot = scheduleShot;
         public Sprite HudIconActive => _config.HudIconActive;
         public GameObject ViewPrefab => _config.ViewPrefab;
         public Vector3 ViewLocalPosition => _config.ViewLocalPosition;
@@ -106,6 +113,17 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             if (CanShoot == false)
                 return;
 
+            if (_scheduleShot != null && _scheduleShot(FireNow))
+                return;
+
+            FireNow();
+        }
+
+        private void FireNow()
+        {
+            if (!CanShoot)
+                return;
+
             bool isAiming = _isAimingProvider != null && _isAimingProvider();
             float spread = GetSpreadForShot(isAiming);
 
@@ -118,7 +136,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
                 _hitImpacts,
                 isAiming,
                 _tracers,
-                spread * _spreadScale));
+                spread * _spreadScale,
+                _visualMuzzle?.Invoke()));
 
             ApplySpreadKick(isAiming);
             _lastShotTime = Time.time;

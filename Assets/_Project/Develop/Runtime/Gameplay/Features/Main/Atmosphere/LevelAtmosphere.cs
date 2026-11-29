@@ -1,7 +1,8 @@
 using System;
 using _Project.Develop.Runtime.Configs.Core.Gameplay.Atmosphere;
 using UnityEngine;
-using UnityEngine.Rendering.PostProcessing;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace _Project.Develop.Runtime.Gameplay.Features.Main.Atmosphere
 {
@@ -11,10 +12,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Atmosphere
 
         [SerializeField] private LevelAtmosphereConfig config;
         [SerializeField] private ParticleSystem dustParticles;
-        [SerializeField] private PostProcessVolume volume;
 
         private Transform _dustFollow;
-        private PostProcessProfile _runtimeProfile;
+        private VolumeProfile _runtimeProfile;
         private int _postProcessingLayer;
 
         private void Awake()
@@ -70,21 +70,35 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Atmosphere
 
         private void SetupPostProcessingVolume()
         {
-            if (config.PostProcessEnabled == false)
+            if (!config.PostProcessEnabled)
                 return;
 
-            if (volume == null)
-                throw new MissingComponentException(
-                    $"{nameof(LevelAtmosphere)} requires a {nameof(PostProcessVolume)} on the prefab.");
-
             gameObject.layer = _postProcessingLayer;
+            _runtimeProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+            _runtimeProfile.Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
 
-            _runtimeProfile = ScriptableObject.CreateInstance<PostProcessProfile>();
-            ConfigureProfile(_runtimeProfile);
+            ColorAdjustments color = _runtimeProfile.Add<ColorAdjustments>();
+            color.saturation.Override(config.Saturation);
+            color.contrast.Override(config.Contrast);
+            color.postExposure.Override(config.PostExposure);
+            color.colorFilter.Override(config.ColorFilter);
 
+            Vignette vignette = _runtimeProfile.Add<Vignette>();
+            vignette.intensity.Override(config.VignetteIntensity);
+            vignette.smoothness.Override(0.55f);
+            vignette.rounded.Override(true);
+
+            FilmGrain grain = _runtimeProfile.Add<FilmGrain>();
+            grain.type.Override(FilmGrainLookup.Thin1);
+            grain.intensity.Override(config.GrainIntensity);
+
+            Bloom bloom = _runtimeProfile.Add<Bloom>();
+            bloom.intensity.Override(config.BloomIntensity);
+            bloom.threshold.Override(config.BloomThreshold);
+
+            Volume volume = gameObject.AddComponent<Volume>();
             volume.isGlobal = true;
-            volume.priority = 0f;
-            volume.profile = _runtimeProfile;
+            volume.sharedProfile = _runtimeProfile;
         }
 
         private void TryBindCameras()
@@ -104,49 +118,13 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Atmosphere
             }
         }
 
-        private void ConfigureProfile(PostProcessProfile profile)
-        {
-            ColorGrading colorGrading = profile.AddSettings<ColorGrading>();
-            colorGrading.enabled.Override(true);
-            colorGrading.gradingMode.Override(GradingMode.HighDefinitionRange);
-            colorGrading.tonemapper.Override(Tonemapper.ACES);
-            colorGrading.saturation.Override(config.Saturation);
-            colorGrading.contrast.Override(config.Contrast);
-            colorGrading.postExposure.Override(config.PostExposure);
-            colorGrading.colorFilter.Override(config.ColorFilter);
-
-            Vignette vignette = profile.AddSettings<Vignette>();
-            vignette.enabled.Override(true);
-            vignette.intensity.Override(config.VignetteIntensity);
-            vignette.smoothness.Override(0.55f);
-            vignette.roundness.Override(1f);
-
-            Grain grain = profile.AddSettings<Grain>();
-            grain.enabled.Override(true);
-            grain.colored.Override(false);
-            grain.intensity.Override(config.GrainIntensity);
-            grain.size.Override(0.8f);
-
-            Bloom bloom = profile.AddSettings<Bloom>();
-            bloom.enabled.Override(true);
-            bloom.intensity.Override(config.BloomIntensity);
-            bloom.threshold.Override(config.BloomThreshold);
-            bloom.softKnee.Override(0.5f);
-            bloom.diffusion.Override(5f);
-        }
-
         private void EnsurePostProcessLayer(Camera camera)
         {
-            PostProcessLayer layer = camera.GetComponent<PostProcessLayer>();
-            if (layer == null)
-                layer = camera.gameObject.AddComponent<PostProcessLayer>();
-
-            if (config.PostProcessResources != null)
-                layer.Init(config.PostProcessResources);
-
-            layer.volumeTrigger = camera.transform;
-            layer.volumeLayer = 1 << _postProcessingLayer;
-            layer.antialiasingMode = PostProcessLayer.Antialiasing.FastApproximateAntialiasing;
+            UniversalAdditionalCameraData data = camera.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.volumeTrigger = camera.transform;
+            data.volumeLayerMask = 1 << _postProcessingLayer;
+            data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
         }
 
         private void ApplyDustSettings()

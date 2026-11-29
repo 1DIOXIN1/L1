@@ -16,6 +16,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
         private readonly Queue<BulletTracer> _pool = new();
         private readonly List<ActiveTracer> _active = new();
         private readonly Transform _root;
+        private UnityEngine.VFX.VisualEffect _shocker;
         private bool _disposed;
 
         public BulletTracerService(BulletTracerConfig config, ResourcesAssetsLoader assetsLoader)
@@ -69,6 +70,41 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
             });
         }
 
+        public void PlayShocker(Vector3 muzzle, Vector3 aimPoint, Camera viewCamera)
+        {
+            if (_disposed)
+                return;
+
+            Vector3 arc = Vector3.ClampMagnitude(aimPoint - muzzle, 2f);
+            float length = arc.magnitude;
+            if (length < 0.01f)
+                return;
+
+            if (_shocker == null)
+            {
+                var prefab = Resources.Load<GameObject>("Prefabs/VFX/ShockerShot");
+                if (prefab == null)
+                    return;
+                _shocker = Object.Instantiate(prefab, _root).GetComponent<UnityEngine.VFX.VisualEffect>();
+            }
+
+            Vector3 direction = arc / length;
+            Vector3 center = muzzle + arc * 0.5f;
+            Vector3 toCamera = viewCamera != null ? viewCamera.transform.position - center : Vector3.up;
+            Vector3 normal = Vector3.ProjectOnPlane(toCamera, direction);
+            if (normal.sqrMagnitude < 0.0001f)
+            {
+                Vector3 fallback = Mathf.Abs(direction.y) < 0.9f ? Vector3.up : Vector3.right;
+                normal = Vector3.ProjectOnPlane(fallback, direction);
+            }
+
+            Transform effectTransform = _shocker.transform;
+            effectTransform.SetPositionAndRotation(center, Quaternion.LookRotation(normal, direction));
+            effectTransform.localScale = new Vector3(1f, length * 0.5f, 1f);
+            _shocker.Reinit();
+            _shocker.Play();
+        }
+
         public void Tick(float deltaTime)
         {
             if (_disposed || _active.Count == 0)
@@ -118,6 +154,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
 
         public void ClearActive()
         {
+            if (_shocker != null)
+                _shocker.Reinit();
+
             for (int i = 0; i < _active.Count; i++)
             {
                 BulletTracer tracer = _active[i].Tracer;

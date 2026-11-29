@@ -59,7 +59,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
 
             var playerConfig = _configsProviderService.GetConfig<PlayerConfig>();
             var noiseConfig = _configsProviderService.GetConfig<NoiseConfig>();
-            var playerPrefab = _assetsLoader.Load<GameObject>("Prefabs/Entities/Player");
+            var playerPrefab = _assetsLoader.Load<GameObject>("Prefabs/Entities/Player_new");
             GameObject instance = Object.Instantiate(playerPrefab, spawnPoint.Position, spawnPoint.Rotation);
 
             Player player = instance.GetComponent<Player>();
@@ -106,12 +106,18 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
                 player,
                 _playerCamera);
             _playerCamera.SetWeaponVisualFollow(weaponVisualFollow);
+            PlayerFirstPersonWeapons firstPerson = instance.GetComponent<PlayerFirstPersonWeapons>();
+            if (firstPerson != null)
+                firstPerson.Initialize(player, _playerCamera.LookCamera);
+
             PlayerWeaponView weaponView = new PlayerWeaponView(
                 weaponSocket,
                 weaponVisualFollow,
                 playerConfig,
                 _assetsLoader,
-                () => _playerCamera.AddFireShake());
+                () => _playerCamera.AddFireShake(),
+                firstPerson,
+                _playerCamera.LookCamera.transform);
             player.SetWeaponView(weaponView, inventory);
 
             gameMode.RegisterPlayer(player, inventory);

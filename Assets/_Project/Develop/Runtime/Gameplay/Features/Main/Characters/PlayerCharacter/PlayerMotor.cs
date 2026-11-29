@@ -12,6 +12,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
         private Vector3 _moveInput;
         private float _verticalVelocity;
+        private bool _jumpRequested;
         private float _stamina;
         private float _staminaRecoveryTimer;
         private float _freeSprintUntil;
@@ -40,6 +41,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         public bool IsSprinting { get; private set; }
         public bool IsMovingHorizontally { get; private set; }
         public bool IsGrounded => _characterController != null && _characterController.isGrounded;
+        public uint JumpSequence { get; private set; }
+        public float JumpAirTime { get; private set; }
         public bool JustLanded { get; private set; }
         public float LandingStrength { get; private set; }
         public float StrafeInput => _moveInput.x;
@@ -69,7 +72,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             if (_characterController.isGrounded == false || _isCrouching)
                 return;
 
+            _jumpRequested = true;
             _verticalVelocity = Mathf.Sqrt(_config.JumpHeight * -2f * _config.Gravity);
+            JumpAirTime = 2f * _verticalVelocity / -_config.Gravity;
         }
 
         public void ToggleCrouch()
@@ -105,6 +110,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             _characterController.Move(motion * deltaTime);
 
             bool grounded = _characterController.isGrounded;
+            if (_jumpRequested)
+            {
+                if (!grounded && verticalBeforeMove > 0f)
+                    JumpSequence++;
+
+                _jumpRequested = false;
+            }
+
             JustLanded = grounded && wasGrounded == false && verticalBeforeMove < -1.5f;
             LandingStrength = JustLanded
                 ? Mathf.InverseLerp(-1.5f, -12f, verticalBeforeMove)

@@ -16,16 +16,30 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponFireType
             out Vector3 endPoint)
         {
             Vector3 normalized = direction.normalized;
-            if (Physics.Raycast(
-                    origin,
-                    normalized,
-                    out RaycastHit hit,
-                    distance,
-                    ~0,
-                    QueryTriggerInteraction.Ignore))
+            RaycastHit[] hits = Physics.RaycastAll(
+                origin, normalized, distance, ~0, QueryTriggerInteraction.Ignore);
+            Component attackerComponent = attacker as Component;
+            int nearest = -1;
+            float nearestDistance = float.PositiveInfinity;
+            for (int i = 0; i < hits.Length; i++)
             {
+                Collider collider = hits[i].collider;
+                if (attackerComponent != null
+                    && collider.transform.IsChildOf(attackerComponent.transform))
+                    continue;
+
+                if (hits[i].distance < nearestDistance)
+                {
+                    nearest = i;
+                    nearestDistance = hits[i].distance;
+                }
+            }
+
+            if (nearest >= 0)
+            {
+                RaycastHit hit = hits[nearest];
                 endPoint = hit.point;
-                hitImpacts.Play(hit);
+                hitImpacts?.Play(hit);
                 DamageUtility.TryApplyDamage(hit.collider, damage, attacker);
                 return true;
             }

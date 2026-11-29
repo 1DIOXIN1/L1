@@ -13,7 +13,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         private readonly Transform _socket;
         private readonly PlayerWeaponVisualFollow _visualFollow;
         private readonly Action _onFired;
+        private readonly PlayerFirstPersonWeapons _firstPerson;
+        private readonly Transform _viewCamera;
         private readonly WeaponMuzzleVfx _muzzleVfx;
+        private readonly UnityEngine.VFX.VisualEffect _rifleFlash;
         private GameObject _currentView;
         private IWeapon _currentWeapon;
 
@@ -22,11 +25,15 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             PlayerWeaponVisualFollow visualFollow,
             PlayerConfig config,
             ResourcesAssetsLoader assetsLoader,
-            Action onFired = null)
+            Action onFired = null,
+            PlayerFirstPersonWeapons firstPerson = null,
+            Transform viewCamera = null)
         {
             _socket = socket;
             _visualFollow = visualFollow;
             _onFired = onFired;
+            _firstPerson = firstPerson;
+            _viewCamera = viewCamera;
 
             GameObject muzzleInstance = Object.Instantiate(
                 assetsLoader.Load<GameObject>(MuzzleVfxPrefabPath),
@@ -35,6 +42,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             muzzleInstance.name = "WeaponMuzzleVfx";
             _muzzleVfx = muzzleInstance.GetComponent<WeaponMuzzleVfx>();
             _muzzleVfx.FlashPulse.Configure(config.MuzzleFlashLightIntensity, config.MuzzleFlashLightDuration);
+            var rifleFlashPrefab = assetsLoader.Load<GameObject>("Prefabs/VFX/RifleMuzzle");
+            _rifleFlash = Object.Instantiate(rifleFlashPrefab, muzzleInstance.transform, false)
+                .GetComponent<UnityEngine.VFX.VisualEffect>();
         }
 
         public void Show(IWeapon weapon)
@@ -46,20 +56,34 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             if (_currentWeapon != null)
                 _currentWeapon.Fired += OnWeaponFired;
 
-            if (weapon?.ViewPrefab == null)
-                return;
+            bool hasFirstPerson = _firstPerson != null && weapon != null && _firstPerson.Supports(weapon.Type);
+            if (weapon?.ViewPrefab != null && !hasFirstPerson)
+            {
+                _currentView = Object.Instantiate(weapon.ViewPrefab, _socket, false);
+                Transform viewTransform = _currentView.transform;
+                viewTransform.localPosition = weapon.ViewLocalPosition;
+                viewTransform.localRotation *= Quaternion.Euler(weapon.ViewLocalEulerAngles);
+                viewTransform.localScale = weapon.ViewLocalScale;
+            }
 
-            _currentView = Object.Instantiate(weapon.ViewPrefab, _socket, false);
-            Transform viewTransform = _currentView.transform;
-            viewTransform.localPosition = weapon.ViewLocalPosition;
-            viewTransform.localRotation *= Quaternion.Euler(weapon.ViewLocalEulerAngles);
-            viewTransform.localScale = weapon.ViewLocalScale;
+            if (_firstPerson != null)
+            {
+                _firstPerson.Show(weapon, _currentView);
+                if (hasFirstPerson && weapon is Weapon gameplayWeapon)
+                {
+                    gameplayWeapon.SetVisualMuzzle(_firstPerson.GetMuzzleForShot);
+                    if (weapon.Type == WeaponsType.WeaponType.StunGun)
+                        gameplayWeapon.SetShotScheduler(_firstPerson.ScheduleShockerShot);
+                }
+            }
         }
 
         public void Clear()
         {
             UnsubscribeWeapon();
             ClearView();
+            if (_firstPerson != null)
+                _firstPerson.Clear();
         }
 
         public static Transform CreateSocket(Transform firePoint, out Transform pivot)
@@ -100,10 +124,24 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             if (_currentWeapon.Type == WeaponsType.WeaponType.StunGun)
                 return;
 
-            PlayParticle(_muzzleVfx.MuzzleFlash);
+            if (_firstPerson != null)
+                _firstPerson.Fire();
+
+            Transform muzzle = _firstPerson != null ? _firstPerson.GetMuzzleForShot() : null;
+            Transform fx = _muzzleVfx.transform;
+            fx.SetParent(_socket, false);
+            fx.position = muzzle != null ? muzzle.position : _socket.position;
+            fx.rotation = _viewCamera != null ? _viewCamera.rotation : _socket.rotation;
+            Vector3 inheritedScale = _socket.lossyScale;
+            fx.localScale = new Vector3(
+                1f / Mathf.Max(Mathf.Abs(inheritedScale.x), 0.0001f),
+                1f / Mathf.Max(Mathf.Abs(inheritedScale.y), 0.0001f),
+                1f / Mathf.Max(Mathf.Abs(inheritedScale.z), 0.0001f));
+
+            _rifleFlash.transform.localRotation = Quaternion.AngleAxis(UnityEngine.Random.Range(0f, 360f), Vector3.forward);
+            _rifleFlash.Play();
             PlayParticle(_muzzleVfx.MuzzleSmoke);
             PlayParticle(_muzzleVfx.CasingEject);
-            _muzzleVfx.FlashPulse.Pulse();
         }
 
         private void UnsubscribeWeapon()
@@ -112,6 +150,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
                 return;
 
             _currentWeapon.Fired -= OnWeaponFired;
+            if (_firstPerson != null && _currentWeapon is Weapon gameplayWeapon)
+            {
+                gameplayWeapon.SetVisualMuzzle(null);
+                gameplayWeapon.SetShotScheduler(null);
+            }
             _currentWeapon = null;
         }
 
@@ -120,6 +163,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             if (_currentView == null)
                 return;
 
+            _currentView.SetActive(false);
             Object.Destroy(_currentView);
             _currentView = null;
         }

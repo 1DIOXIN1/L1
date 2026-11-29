@@ -16,9 +16,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
             HitImpactService hitImpacts,
             bool isAiming,
             BulletTracerService tracers,
-            float currentSpreadDegrees)
+            float currentSpreadDegrees, Transform visualMuzzle = null)
         {
             FirePoint = firePoint;
+            VisualMuzzle = visualMuzzle != null ? visualMuzzle : firePoint;
             Attacker = attacker;
             Config = config;
             BulletPrefab = bulletPrefab;
@@ -30,6 +31,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
         }
 
         public Transform FirePoint { get; }
+        public Transform VisualMuzzle { get; }
         public IDamageble Attacker { get; }
         public WeaponConfig Config { get; }
         public GameObject BulletPrefab { get; }

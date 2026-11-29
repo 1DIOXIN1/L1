@@ -472,16 +472,8 @@ namespace _Project.Develop.Editor
 
         private static Material CreateParticleMaterial(string assetPath, Color color, bool additive)
         {
-            string shaderName = additive
-                ? "Legacy Shaders/Particles/Additive"
-                : "Legacy Shaders/Particles/Alpha Blended";
-
             Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
-            Shader shader = Shader.Find(shaderName);
-            if (shader == null)
-                shader = Shader.Find("Particles/Standard Unlit");
-            if (shader == null)
-                shader = Shader.Find("Unlit/Color");
+            Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
 
             if (material == null)
             {
@@ -493,11 +485,10 @@ namespace _Project.Develop.Editor
                 material.shader = shader;
             }
 
-            material.color = color;
-            if (material.HasProperty("_Color"))
-                material.SetColor("_Color", color);
-            if (material.HasProperty("_TintColor"))
-                material.SetColor("_TintColor", color);
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Surface", (float)BaseShaderGUI.SurfaceType.Transparent);
+            material.SetFloat("_Blend", (float)(additive ? BaseShaderGUI.BlendMode.Additive : BaseShaderGUI.BlendMode.Alpha));
+            BaseShaderGUI.SetupMaterialBlendMode(material);
 
             EditorUtility.SetDirty(material);
             return material;
@@ -506,11 +497,7 @@ namespace _Project.Develop.Editor
         private static Material CreateDecalMaterial(string assetPath, Color color)
         {
             Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
-            Shader shader = Shader.Find("Unlit/Color");
-            if (shader == null)
-                shader = Shader.Find("Sprites/Default");
-            if (shader == null)
-                shader = Shader.Find("Legacy Shaders/Particles/Alpha Blended");
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
 
             if (material == null)
             {

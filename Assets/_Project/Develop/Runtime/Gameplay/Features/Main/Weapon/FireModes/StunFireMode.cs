@@ -25,7 +25,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
                     enemy.ApplyStun(context.Config.StunDuration);
             }
 
-            context.Tracers.Play(context.FirePoint.position, end, context.AimCamera);
+            context.Tracers.PlayShocker(context.VisualMuzzle.position, end, context.AimCamera);
         }
     }
 }
