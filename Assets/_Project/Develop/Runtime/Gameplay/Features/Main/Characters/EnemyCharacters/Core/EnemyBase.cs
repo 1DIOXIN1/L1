@@ -7,6 +7,7 @@ using _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharacters
 using _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharacters.Core;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharacters.Detection;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharacters.Presentation;
+using _Project.Develop.Runtime.Gameplay.Features.Main.Impact;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -19,6 +20,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         [SerializeField] private Transform attackOrigin;
         [SerializeField] private Transform deathSmokeOrigin;
         [SerializeField] private Renderer[] deathFadeRenderers;
+        [SerializeField] private ShockerStunEffect shockerStunVfx;
+        [SerializeField] private ShockerStunEffect.SurfacePoint[] shockerStunPoints;
+
+        private ShockerStunEffect _shockerStunInstance;
 
         private EnemyContext _context;
         private EnemyAnimatorPresenter _animatorPresenter;
@@ -297,13 +302,20 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             }
         }
 
-        public void ApplyStun(float duration)
+        public void ApplyStun(float duration, bool fromShocker = false, Camera view = null)
         {
             if (!_isInitialized || IsDead || duration <= 0f)
                 return;
 
             bool alreadyStunned = IsStunned;
             _stunUntil = Mathf.Max(_stunUntil, Time.time + duration);
+
+            if (fromShocker && shockerStunVfx != null && shockerStunPoints?.Length > 0)
+            {
+                if (_shockerStunInstance == null)
+                    _shockerStunInstance = Instantiate(shockerStunVfx, transform, false);
+                _shockerStunInstance.PlayFor(duration, shockerStunPoints);
+            }
 
             if (!alreadyStunned)
             {
@@ -450,6 +462,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 return;
 
             _isDeathSequenceRunning = true;
+            if (_shockerStunInstance != null)
+                _shockerStunInstance.StopImmediate();
             StartCoroutine(DeathSequence());
         }
 

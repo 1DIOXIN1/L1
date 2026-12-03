@@ -32,6 +32,7 @@ Transform:
   m_Children:
   - {fileID: 8692419536605671793}
   - {fileID: 7885071083664403424}
+  - {fileID: 765866850993798765}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &300005
@@ -48,6 +49,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   particles: {fileID: 2433477988577925156}
   decalRoot: {fileID: 7885071083664403424}
+  robotParticles: {fileID: 3472830278840064413}
   decalRenderers:
   - {fileID: 7373099359812004580}
   - {fileID: 8777680199610579859}
@@ -5138,3 +5140,70 @@ Transform:
   - {fileID: 1070599192880055678}
   m_Father: {fileID: 300002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &3833302360287038779
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 300002}
+    m_Modifications:
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8169246492686094500, guid: 2fa810415c1970f499999b173883616c, type: 3}
+      propertyPath: m_Name
+      value: BotHitImpact
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2fa810415c1970f499999b173883616c, type: 3}
+--- !u!4 &765866850993798765 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4580802901519643478, guid: 2fa810415c1970f499999b173883616c, type: 3}
+  m_PrefabInstance: {fileID: 3833302360287038779}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &3472830278840064413 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 361229782478279846, guid: 2fa810415c1970f499999b173883616c, type: 3}
+  m_PrefabInstance: {fileID: 3833302360287038779}
+  m_PrefabAsset: {fileID: 0}

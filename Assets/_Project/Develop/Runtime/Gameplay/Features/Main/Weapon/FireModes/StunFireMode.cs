@@ -22,7 +22,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
             {
                 end = hit.point;
                 if (_targets.TryGet(hit.collider, out IDamageble target) && target is EnemyBase enemy)
-                    enemy.ApplyStun(context.Config.StunDuration);
+                    enemy.ApplyStun(context.Config.StunDuration, fromShocker: true, view: context.AimCamera);
             }
 
             context.Tracers.PlayShocker(context.VisualMuzzle.position, end, context.AimCamera);

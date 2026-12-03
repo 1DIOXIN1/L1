@@ -75,7 +75,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
             if (_disposed)
                 return;
 
-            Vector3 arc = Vector3.ClampMagnitude(aimPoint - muzzle, 2f);
+            Vector3 arc = aimPoint - muzzle;
             float length = arc.magnitude;
             if (length < 0.01f)
                 return;

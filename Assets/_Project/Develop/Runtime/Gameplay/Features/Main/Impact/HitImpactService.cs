@@ -47,7 +47,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
             if (_disposed)
                 return;
 
-            SurfaceType surface = ResolveSurface(collider);
+            bool robotHit = collider != null && collider.GetComponentInParent<_Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharacters.EnemyBase>() != null;
+            SurfaceType surface = robotHit ? SurfaceType.Metal : ResolveSurface(collider);
             HitImpactSurfaceSettings settings = _config.GetSurface(surface);
             HitImpactEffect effect = Rent();
 
@@ -57,10 +58,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
                 settings,
                 _config.DecalSize,
                 _config.SurfaceOffset,
-                _config.MinDecalScale);
+                _config.MinDecalScale,
+                robotHit);
 
-            float particleDuration = _config.ParticleDuration;
-            float lifetime = settings.SpawnDecal
+            float particleDuration = robotHit ? Mathf.Max(0.55f, _config.ParticleDuration) : _config.ParticleDuration;
+            float lifetime = !robotHit && settings.SpawnDecal
                 ? Mathf.Max(particleDuration, _config.DecalDuration)
                 : particleDuration;
 

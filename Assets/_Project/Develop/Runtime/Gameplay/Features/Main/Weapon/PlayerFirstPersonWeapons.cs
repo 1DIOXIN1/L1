@@ -10,12 +10,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
     {
         [SerializeField] private GameObject assaultRifle;
         [SerializeField] private GameObject shocker;
+        [SerializeField] private GameObject pistol;
 
         private Player _player;
         private Transform _mount;
         private IWeapon _weapon;
         private Kit _rifleKit;
         private Kit _shockerKit;
+        private Kit _pistolKit;
         private Kit _active;
         private Kit _requested;
         private GameObject _legacy;
@@ -39,6 +41,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         {
             WeaponType.Ak74 => assaultRifle != null,
             WeaponType.StunGun => shocker != null,
+            WeaponType.Usp => pistol != null,
             _ => false
         };
 
@@ -51,6 +54,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             {
                 WeaponType.Ak74 when assaultRifle != null => _rifleKit ??= Create(assaultRifle, "AR_Muzzle"),
                 WeaponType.StunGun when shocker != null => _shockerKit ??= Create(shocker, "Shocker_Muzzle"),
+                WeaponType.Usp when pistol != null => _pistolKit ??= Create(pistol, "Pistol_Muzzle"),
                 _ => null
             };
 

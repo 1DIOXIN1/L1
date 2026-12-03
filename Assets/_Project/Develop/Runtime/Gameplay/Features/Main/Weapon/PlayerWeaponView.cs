@@ -17,6 +17,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         private readonly Transform _viewCamera;
         private readonly WeaponMuzzleVfx _muzzleVfx;
         private readonly UnityEngine.VFX.VisualEffect _rifleFlash;
+        private readonly UnityEngine.VFX.VisualEffect _pistolFlash;
         private GameObject _currentView;
         private IWeapon _currentWeapon;
 
@@ -45,10 +46,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             var rifleFlashPrefab = assetsLoader.Load<GameObject>("Prefabs/VFX/RifleMuzzle");
             _rifleFlash = Object.Instantiate(rifleFlashPrefab, muzzleInstance.transform, false)
                 .GetComponent<UnityEngine.VFX.VisualEffect>();
+            var pistolFlashPrefab = assetsLoader.Load<GameObject>("Prefabs/VFX/PistolMuzzle");
+            _pistolFlash = Object.Instantiate(pistolFlashPrefab, muzzleInstance.transform, false)
+                .GetComponent<UnityEngine.VFX.VisualEffect>();
         }
 
         public void Show(IWeapon weapon)
         {
+            _muzzleVfx.transform.SetParent(_socket, true);
             UnsubscribeWeapon();
             ClearView();
 
@@ -80,6 +85,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
         public void Clear()
         {
+            _muzzleVfx.transform.SetParent(_socket, true);
             UnsubscribeWeapon();
             ClearView();
             if (_firstPerson != null)
@@ -129,17 +135,19 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
             Transform muzzle = _firstPerson != null ? _firstPerson.GetMuzzleForShot() : null;
             Transform fx = _muzzleVfx.transform;
-            fx.SetParent(_socket, false);
+            Transform effectParent = _currentWeapon.Type == WeaponsType.WeaponType.Usp && muzzle != null ? muzzle : _socket;
+            fx.SetParent(effectParent, false);
             fx.position = muzzle != null ? muzzle.position : _socket.position;
             fx.rotation = _viewCamera != null ? _viewCamera.rotation : _socket.rotation;
-            Vector3 inheritedScale = _socket.lossyScale;
+            Vector3 inheritedScale = effectParent.lossyScale;
             fx.localScale = new Vector3(
                 1f / Mathf.Max(Mathf.Abs(inheritedScale.x), 0.0001f),
                 1f / Mathf.Max(Mathf.Abs(inheritedScale.y), 0.0001f),
                 1f / Mathf.Max(Mathf.Abs(inheritedScale.z), 0.0001f));
 
-            _rifleFlash.transform.localRotation = Quaternion.AngleAxis(UnityEngine.Random.Range(0f, 360f), Vector3.forward);
-            _rifleFlash.Play();
+            var flash = _currentWeapon.Type == WeaponsType.WeaponType.Usp ? _pistolFlash : _rifleFlash;
+            flash.transform.localRotation = Quaternion.AngleAxis(UnityEngine.Random.Range(0f, 360f), Vector3.forward);
+            flash.Play();
             PlayParticle(_muzzleVfx.MuzzleSmoke);
             PlayParticle(_muzzleVfx.CasingEject);
         }

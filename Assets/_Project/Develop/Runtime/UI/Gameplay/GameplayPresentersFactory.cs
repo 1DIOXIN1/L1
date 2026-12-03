@@ -37,7 +37,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
         public GameplayScreenPresenter CreateGameplayScreenPresenter(GameplayScreenView gameplayScreenView)
         {
-            return new GameplayScreenPresenter(gameplayScreenView, this);
+            return new GameplayScreenPresenter(gameplayScreenView, this, _container.Resolve<IInputService>());
         }
 
         public WorkbenchPresenter CreateWorkbenchPresenter(WorkbenchInteractable bench, Player player, PlayerCamera camera)

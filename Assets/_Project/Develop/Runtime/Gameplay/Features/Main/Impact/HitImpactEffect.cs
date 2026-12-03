@@ -7,6 +7,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
     {
         [SerializeField] private ParticleSystem particles;
         [SerializeField] private Transform decalRoot;
+        [SerializeField] private ParticleSystem robotParticles;
         [SerializeField] private Renderer[] decalRenderers;
 
         private MaterialPropertyBlock _decalPropertyBlock;
@@ -17,7 +18,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
             HitImpactSurfaceSettings settings,
             float decalSize,
             float surfaceOffset,
-            float minDecalScale)
+            float minDecalScale,
+            bool robotHit = false)
         {
             Vector3 safeNormal = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
             transform.position = point + safeNormal * surfaceOffset;
@@ -27,7 +29,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
             main.startSize = settings.ParticleSize;
             main.startColor = settings.ParticleColor;
 
-            bool showDecal = settings.SpawnDecal;
+            bool useRobot = robotHit && robotParticles != null;
+            particles.gameObject.SetActive(!useRobot);
+            if (robotParticles != null)
+                robotParticles.gameObject.SetActive(useRobot);
+            bool showDecal = !useRobot && settings.SpawnDecal;
             decalRoot.gameObject.SetActive(showDecal);
             if (showDecal)
             {
@@ -37,17 +43,26 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Impact
 
             gameObject.SetActive(true);
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            particles.Play(true);
+            if (robotParticles != null)
+                robotParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            if (useRobot)
+                robotParticles.Play(true);
+            else
+                particles.Play(true);
         }
 
         public void StopEmitting()
         {
             particles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            if (robotParticles != null)
+                robotParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
         public void Hide()
         {
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            if (robotParticles != null)
+                robotParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             gameObject.SetActive(false);
         }
 

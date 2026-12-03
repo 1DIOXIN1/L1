@@ -21,7 +21,7 @@ MonoBehaviour:
   <FireInterval>k__BackingField: 4
   <ProjectileSpeed>k__BackingField: 100
   <BulletLifeTime>k__BackingField: 0.8
-  <Range>k__BackingField: 2
+  <Range>k__BackingField: 4
   <HipSpreadDegrees>k__BackingField: 0.3
   <MaxHipSpreadDegrees>k__BackingField: 2.8
   <AimSpreadDegrees>k__BackingField: 0.1

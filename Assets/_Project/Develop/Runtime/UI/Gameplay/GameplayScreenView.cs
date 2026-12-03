@@ -17,6 +17,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
         [SerializeField] private Image weaponIconImage;
         [SerializeField] private GameObject sequenceViewRoot;
         [SerializeField] private PhoneView phoneView;
+        [SerializeField] private GameObject crosshair;
 
         public PhoneView PhoneView => phoneView;
 
@@ -27,6 +28,12 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
             if (phoneView != null)
                 phoneView.SetVisible(false);
+        }
+
+        public void SetCrosshairVisible(bool visible)
+        {
+            if (crosshair != null)
+                crosshair.SetActive(visible);
         }
 
         public void SetSupplyCounts(string counts)

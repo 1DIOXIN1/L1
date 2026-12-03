@@ -15,7 +15,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Interaction
         private IInteractable _focus;
 
         private bool UsesWorkbenchHint =>
-            _focus is WorkbenchInteractable workbench && workbench.MonitorView != null;
+            _focus is WorkbenchInteractable;
 
         public InteractionHintPresenter(
             InteractionService interactionService,
@@ -35,19 +35,21 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Interaction
         {
             _interactionService.FocusChanged += OnFocusChanged;
             _view.SetCamera(_playerCamera != null ? _playerCamera.LookCamera : null);
+            _workbenchHint.SetCamera(_playerCamera != null ? _playerCamera.LookCamera : null);
             OnFocusChanged(_interactionService.CurrentFocus);
         }
 
         public void Tick()
         {
-            if (_view == null || _focus == null || UsesWorkbenchHint || _playerCamera == null)
+            if (_view == null || _focus == null || _playerCamera == null)
                 return;
 
             Camera camera = _playerCamera.LookCamera;
             if (camera == null)
                 return;
 
-            _view.SetWorldPose(_focus.HintAnchor.position, camera.transform.rotation);
+            InteractionHintView hint = UsesWorkbenchHint ? _workbenchHint : _view;
+            hint.SetWorldPose(_focus.HintAnchor.position, camera.transform.rotation);
         }
 
         public void Dispose()

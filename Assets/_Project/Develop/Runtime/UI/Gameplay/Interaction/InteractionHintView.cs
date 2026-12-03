@@ -10,8 +10,12 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Interaction
         [SerializeField] private Image iconImage;
         [SerializeField] private CanvasGroup canvasGroup;
 
+        [SerializeField] private RectTransform worldMarker;
+        private Camera _worldCamera;
+
         public void SetCamera(Camera worldCamera)
         {
+            _worldCamera = worldCamera;
             if (canvas != null)
                 canvas.worldCamera = worldCamera;
         }
@@ -31,6 +35,16 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Interaction
 
         public void SetWorldPose(Vector3 position, Quaternion rotation)
         {
+            if (worldMarker != null && canvas != null && _worldCamera != null)
+            {
+                Vector3 screenPoint = _worldCamera.WorldToScreenPoint(position);
+                Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                        (RectTransform)canvas.transform, screenPoint, uiCamera, out Vector2 localPoint))
+                    worldMarker.anchoredPosition = localPoint;
+                return;
+            }
+
             transform.SetPositionAndRotation(position, rotation);
         }
 

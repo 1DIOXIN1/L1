@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _Project.Develop.Runtime.Utilities.InputManagement;
 using _Project.Develop.Runtime.Configs.Meta.Weapon;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Gadget;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerCharacter;
@@ -16,6 +17,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
         private const string SupplyCountsFormat = "1  Аптечка ×{0}     2  Энергетик ×{1}     3  ЭМИ ×{2}";
 
         private readonly GameplayScreenView _view;
+        private readonly IInputService _input;
         private readonly GameplayPresentersFactory _presentersFactory;
         private readonly List<IPresenter> _childPresenters = new();
 
@@ -28,14 +30,17 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
         public GameplayScreenPresenter(
             GameplayScreenView view,
-            GameplayPresentersFactory presentersFactory)
+            GameplayPresentersFactory presentersFactory,
+            IInputService input)
         {
             _view = view;
+            _input = input;
             _presentersFactory = presentersFactory;
         }
 
         public void Initialize()
         {
+            _view.SetCrosshairVisible(false);
             _vitalsPresenter = _presentersFactory.CreatePlayerVitalsPresenter(_view);
             _weaponHudPresenter = _presentersFactory.CreateWeaponHudPresenter(_view);
             _detectionIconsPresenter = _presentersFactory.CreateEnemyDetectionIconsPresenter();
@@ -69,6 +74,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
         public void Tick()
         {
+            _view.SetCrosshairVisible(_input.CurrentContext == InputContext.Gameplay);
             _vitalsPresenter?.Tick();
             _detectionIconsPresenter?.Tick();
             _weaponArsenalPresenter?.Tick();
