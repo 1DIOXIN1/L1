@@ -12,6 +12,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
         private Vector3 _moveInput;
         private float _verticalVelocity;
+        private float _heightVelocity;
         private bool _jumpRequested;
         private float _stamina;
         private float _staminaRecoveryTimer;
@@ -80,11 +81,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         public void ToggleCrouch()
         {
             _isCrouching = !_isCrouching;
-            ApplyCharacterHeight(_isCrouching ? _config.CrouchHeight : _config.StandingHeight);
         }
 
         public void Tick(float deltaTime)
         {
+            UpdateCharacterHeight(deltaTime);
             IsSprinting = CanSprint();
             UpdateStamina(deltaTime);
 
@@ -153,6 +154,30 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             }
 
             _stamina = Mathf.Min(_config.MaxStamina, _stamina + _config.StaminaRecoveryPerSecond * deltaTime);
+        }
+
+        private void UpdateCharacterHeight(float deltaTime)
+        {
+            if (deltaTime <= 0f)
+                return;
+
+            float targetHeight = _isCrouching ? _config.CrouchHeight : _config.StandingHeight;
+            if (Mathf.Abs(_characterController.height - targetHeight) <= 0.001f)
+            {
+                _heightVelocity = 0f;
+                if (_characterController.height != targetHeight)
+                    ApplyCharacterHeight(targetHeight);
+                return;
+            }
+
+            float height = Mathf.SmoothDamp(
+                _characterController.height,
+                targetHeight,
+                ref _heightVelocity,
+                Mathf.Max(0.01f, _config.CrouchHeightSmoothTime),
+                Mathf.Infinity,
+                deltaTime);
+            ApplyCharacterHeight(height);
         }
 
         private void ApplyCharacterHeight(float height)

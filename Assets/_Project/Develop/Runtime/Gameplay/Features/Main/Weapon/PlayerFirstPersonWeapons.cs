@@ -12,6 +12,20 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         [SerializeField] private GameObject shocker;
         [SerializeField] private GameObject pistol;
 
+        [Header("Weapon Sounds")]
+        [SerializeField] private AudioSource shotAudio;
+        [SerializeField] private AudioSource reloadAudio;
+        [SerializeField] private AudioClip[] rifleShotSounds;
+        [SerializeField] private AudioClip pistolShotSound;
+        [SerializeField] private AudioClip shockerShotSound;
+        [SerializeField] private AudioClip rifleReloadSound;
+        [SerializeField] private AudioClip pistolReloadSound;
+        [SerializeField, Range(0f, 1f)] private float rifleShotVolume = .7f;
+        [SerializeField, Range(0f, 1f)] private float pistolShotVolume = .7f;
+        [SerializeField, Range(0f, 1f)] private float shockerShotVolume = .5f;
+        [SerializeField, Range(0f, 1f)] private float reloadVolume = .65f;
+
+        private int _lastRifleShot = -1;
         private Player _player;
         private Transform _mount;
         private IWeapon _weapon;
@@ -47,6 +61,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
         public void Show(IWeapon weapon, GameObject legacy)
         {
+            if (reloadAudio != null)
+                reloadAudio.Stop();
             _pendingShockerShot = null;
             _weapon = weapon;
             _legacy = legacy;
@@ -124,8 +140,62 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             }
         }
 
+        public void PlayShotSound(WeaponType type)
+        {
+            if (shotAudio == null)
+                return;
+            AudioClip clip = null;
+            float volume = 0f;
+            if (type == WeaponType.Ak74 && rifleShotSounds != null && rifleShotSounds.Length > 0)
+            {
+                int count = rifleShotSounds.Length;
+                int index = UnityEngine.Random.Range(0, count > 1 && _lastRifleShot >= 0 ? count - 1 : count);
+                if (count > 1 && _lastRifleShot >= 0 && index >= _lastRifleShot)
+                    index++;
+                _lastRifleShot = index;
+                clip = rifleShotSounds[index];
+                volume = rifleShotVolume;
+            }
+            else if (type == WeaponType.Usp)
+            {
+                clip = pistolShotSound;
+                volume = pistolShotVolume;
+            }
+            else if (type == WeaponType.StunGun)
+            {
+                clip = shockerShotSound;
+                volume = shockerShotVolume;
+            }
+            if (clip != null)
+                shotAudio.PlayOneShot(clip, volume);
+        }
+
+        private void PlayReloadSound(float duration)
+        {
+            if (reloadAudio == null)
+                return;
+            AudioClip clip = _weapon.Type == WeaponType.Ak74 ? rifleReloadSound
+                : _weapon.Type == WeaponType.Usp ? pistolReloadSound : null;
+            reloadAudio.Stop();
+            if (clip == null)
+                return;
+            reloadAudio.clip = clip;
+            reloadAudio.volume = reloadVolume;
+            reloadAudio.pitch = clip.length / Mathf.Max(duration, .01f);
+            reloadAudio.Play();
+        }
+
+        private void OnDisable()
+        {
+            if (shotAudio != null)
+                shotAudio.Stop();
+            if (reloadAudio != null)
+                reloadAudio.Stop();
+        }
+
         public void Clear()
         {
+            OnDisable();
             _pendingShockerShot = null;
             _active?.SetActive(false);
             _active = null;
@@ -183,6 +253,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
                     float duration = _weapon is Weapon weapon ? weapon.ReloadDuration : _active.Duration("Reload");
                     float speed = _active.Duration("Reload") / Mathf.Max(duration, .01f);
                     _active.Play("Reload", speed, restart: true);
+                    PlayReloadSound(duration);
                     _reloading = true;
                 }
                 return;
@@ -190,6 +261,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
             if (_reloading)
             {
+                if (reloadAudio != null)
+                    reloadAudio.Stop();
                 _reloading = false;
                 _busyUntil = 0f;
             }

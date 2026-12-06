@@ -14,6 +14,22 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         [SerializeField] private Animator animator;
         [SerializeField] private CharacterController characterController;
 
+        [Header("Movement Sounds")]
+        [SerializeField] private AudioSource movementAudio;
+        [SerializeField] private AudioClip[] footstepSounds;
+        [SerializeField] private AudioClip[] jumpSounds;
+        [SerializeField] private AudioClip[] landingSounds;
+        [SerializeField, Range(0f, 1f)] private float footstepVolume = .85f;
+        [SerializeField, Range(0f, 1f)] private float jumpVolume = .85f;
+        [SerializeField, Range(0f, 1f)] private float landingVolume = .8f;
+        [SerializeField, Min(.1f)] private float walkStepDistance = 1.9f;
+        [SerializeField, Min(.1f)] private float sprintStepDistance = 2.15f;
+        [SerializeField, Min(.1f)] private float crouchStepDistance = 1.3f;
+
+        private float _stepDistance;
+        private int _lastFootstep = -1;
+        private int _lastJump = -1;
+        private int _lastLanding = -1;
         private IInputService _input;
         private PlayerMotor _motor;
         private PlayerCombatController _combat;
@@ -100,10 +116,61 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
             float deltaTime = Time.deltaTime;
 
+            Vector3 positionBeforeMove = transform.position;
+            uint jumpBeforeMove = JumpSequence;
             _motor.SetSprintHeld(_input.IsSprintHeld);
             _motor.Tick(deltaTime);
+            UpdateMovementAudio(positionBeforeMove, jumpBeforeMove);
             _noiseEmitter?.Tick(deltaTime);
             _combat.Tick(deltaTime, _input.IsShootHeld);
+        }
+
+        private void UpdateMovementAudio(Vector3 positionBeforeMove, uint jumpBeforeMove)
+        {
+            if (IsDead || CurrentHealth <= 0)
+            {
+                _stepDistance = 0f;
+                return;
+            }
+            if (JumpSequence != jumpBeforeMove)
+            {
+                _stepDistance = 0f;
+                PlayMovementSound(jumpSounds, jumpVolume, ref _lastJump);
+                return;
+            }
+            if (JustLanded)
+            {
+                _stepDistance = 0f;
+                PlayMovementSound(landingSounds, landingVolume * Mathf.Lerp(.55f, 1.3f, LandingStrength), ref _lastLanding);
+                return;
+            }
+            Vector3 movement = transform.position - positionBeforeMove;
+            movement.y = 0f;
+            float distance = movement.magnitude;
+            if (!IsGrounded || distance < .001f || distance > 3f)
+            {
+                _stepDistance = 0f;
+                return;
+            }
+            _stepDistance += distance;
+            float stride = IsCrouching ? crouchStepDistance : IsSprinting ? sprintStepDistance : walkStepDistance;
+            if (_stepDistance < stride)
+                return;
+            _stepDistance %= stride;
+            float volume = footstepVolume * (IsCrouching ? .45f : IsSprinting ? 1.12f : 1f);
+            PlayMovementSound(footstepSounds, volume, ref _lastFootstep);
+        }
+
+        private void PlayMovementSound(AudioClip[] clips, float volume, ref int lastIndex)
+        {
+            if (movementAudio == null || clips == null || clips.Length == 0)
+                return;
+            int index = UnityEngine.Random.Range(0, clips.Length > 1 && lastIndex >= 0 ? clips.Length - 1 : clips.Length);
+            if (clips.Length > 1 && lastIndex >= 0 && index >= lastIndex)
+                index++;
+            lastIndex = index;
+            if (clips[index] != null)
+                movementAudio.PlayOneShot(clips[index], Mathf.Clamp01(volume));
         }
 
         private void OnDestroy()

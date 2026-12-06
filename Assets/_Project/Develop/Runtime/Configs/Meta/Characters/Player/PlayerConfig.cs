@@ -18,6 +18,7 @@ namespace _Project.Develop.Runtime.Configs.Meta.Characters.Player
         [field: SerializeField] public float GroundSnapDistance { get; private set; } = 5f;
         [field: SerializeField] public float StandingHeight { get; private set; } = 2f;
         [field: SerializeField] public float CrouchHeight { get; private set; } = 1f;
+        [field: SerializeField, Min(0.01f)] public float CrouchHeightSmoothTime { get; private set; } = 0.1f;
 
         [field: Header("Stamina")]
         [field: SerializeField] public float MaxStamina { get; private set; } = 100f;
