@@ -8,10 +8,13 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
     {
         private const float InvestigateStoppingDistance = 1.25f;
 
+        private Vector3? _requestedTarget;
+
         public EnemyStateId Id => EnemyStateId.Detecting;
 
         public void Enter(EnemyContext context)
         {
+            _requestedTarget = null;
             context.Agent.isStopped = false;
             context.Agent.speed = context.Preset.ChaseSpeed;
             context.Agent.stoppingDistance = InvestigateStoppingDistance;
@@ -20,6 +23,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         public void Exit(EnemyContext context)
         {
             context.HasInvestigateTarget = false;
+            context.InvestigatingGlass = false;
 
             if (context.Agent.hasPath)
                 context.Agent.ResetPath();
@@ -40,7 +44,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 return;
             }
 
-            if (context.Awareness.Phase == DetectionPhase.Calm)
+            if (context.Awareness.Phase == DetectionPhase.Calm && !context.InvestigatingGlass)
             {
                 context.Enemy.StateMachine.ChangeState(EnemyStateId.Patrol);
                 return;
@@ -48,6 +52,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
             if (canSee)
             {
+                _requestedTarget = null;
                 context.Enemy.StopAgent();
                 context.Enemy.LookAtPlayer(deltaTime);
                 return;
@@ -56,7 +61,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             TickInvestigate(context, deltaTime);
         }
 
-        private static void TickInvestigate(EnemyContext context, float deltaTime)
+        private void TickInvestigate(EnemyContext context, float deltaTime)
         {
             if (context.HasInvestigateTarget == false)
             {
@@ -68,7 +73,20 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             agent.isStopped = false;
             agent.speed = context.Preset.ChaseSpeed;
             agent.stoppingDistance = InvestigateStoppingDistance;
-            agent.SetDestination(context.InvestigatePosition);
+
+            if (!_requestedTarget.HasValue || (_requestedTarget.Value - context.InvestigatePosition).sqrMagnitude > 0.1f)
+            {
+                _requestedTarget = context.InvestigatePosition;
+
+                if (!NavMesh.SamplePosition(context.InvestigatePosition, out NavMeshHit hit, 2f, agent.areaMask)
+                    || !agent.SetDestination(hit.position))
+                {
+                    context.HasInvestigateTarget = false;
+                    context.InvestigatingGlass = false;
+                }
+
+                return;
+            }
 
             Vector3 toTarget = context.InvestigatePosition - context.Enemy.transform.position;
             toTarget.y = 0f;
@@ -81,11 +99,15 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (agent.remainingDistance > agent.stoppingDistance + 0.35f)
                 return;
 
+            context.HasInvestigateTarget = false;
+            context.InvestigatingGlass = false;
+            _requestedTarget = null;
             context.Enemy.StopAgent();
         }
 
         private static void SetInvestigateTarget(EnemyContext context, Vector3 position)
         {
+            context.InvestigatingGlass = false;
             context.InvestigatePosition = position;
             context.HasInvestigateTarget = true;
         }

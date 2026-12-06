@@ -126,6 +126,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             _context.Awareness.NotifyStimulus(stimulus.SuspicionAmount);
             _context.InvestigatePosition = stimulus.Position;
             _context.HasInvestigateTarget = true;
+            _context.InvestigatingGlass = stimulus.Type == NoiseStimulusType.BrokenGlass;
 
             if (StateMachine.CurrentStateId == EnemyStateId.Infiltration)
                 return;
@@ -384,7 +385,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_context.Player == null)
                 return transform.forward;
 
-            Vector3 target = _context.Player.position + Vector3.up * _context.Preset.AttackOriginHeight;
+            Vector3 target = _context.Player.position;
             return (target - GetAttackOrigin()).normalized;
         }
 
@@ -399,7 +400,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         public bool HasLineOfSightToPlayer()
         {
             Vector3 origin = GetAttackOrigin();
-            Vector3 target = _context.Player.position + Vector3.up * _context.Preset.AttackOriginHeight;
+            Vector3 target = _context.Player.position;
             Vector3 toTarget = target - origin;
             float distance = toTarget.magnitude;
 

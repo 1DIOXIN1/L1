@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8385011871147821642}
   - component: {fileID: 2531546252847230698}
   - component: {fileID: 4396899837398180425}
+  - component: {fileID: 48120438}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -606,3 +607,16 @@ Transform:
   - {fileID: 1412915281115785652}
   m_Father: {fileID: 7278772316418875384}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &48120438
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 23707960791731517}
+  m_Enabled: 1
+  serializedVersion: 4
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Priority: 128

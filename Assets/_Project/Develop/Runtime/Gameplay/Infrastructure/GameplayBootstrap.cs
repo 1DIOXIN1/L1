@@ -8,6 +8,7 @@ using _Project.Develop.Runtime.Gameplay.Features.Main.Characters;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharacters.Spawning;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerCharacter;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Impact;
+using _Project.Develop.Runtime.Gameplay.Features.Main.Noise;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Interactables;
 using _Project.Develop.Runtime.Infrastructure;
 using _Project.Develop.Runtime.Infrastructure.DI;
@@ -26,6 +27,7 @@ namespace _Project.Develop.Runtime.Gameplay.Infrastructure
         [SerializeField] private EnemySpawnRegistry enemySpawnRegistry;
         [SerializeField] private InteractableRegistry interactableRegistry;
 
+        private GlassSurfaces _glassSurfaces;
         private DIContainer _container;
         private IInputService _input;
         private InteractionService _interactionService;
@@ -78,6 +80,7 @@ namespace _Project.Develop.Runtime.Gameplay.Infrastructure
             if (_supplies.Tick(Time.deltaTime))
                 _gameplayScreenPresenter.ShowSupplyCounts(_supplies);
 
+            _glassSurfaces.Tick();
             _interactionService.Tick();
             _gameplayScreenPresenter.TickInteraction();
         }
@@ -107,6 +110,8 @@ namespace _Project.Develop.Runtime.Gameplay.Infrastructure
             CharactersFactory charactersFactory = _container.Resolve<CharactersFactory>();
             Player player = charactersFactory.CreatePlayer(playerSpawnPoint);
             PlayerCamera playerCamera = charactersFactory.PlayerCamera;
+
+            _glassSurfaces = new GlassSurfaces(player, _container.Resolve<NoiseService>(), _container.Resolve<DamageableRegistry>());
 
             WireInteractions(player, playerCamera);
             _gameplayScreenPresenter.AttachPlayer(player, playerCamera, _interactionService);

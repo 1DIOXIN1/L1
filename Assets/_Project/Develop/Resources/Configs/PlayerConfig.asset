@@ -23,7 +23,16 @@ MonoBehaviour:
   <StaminaRecoveryPerSecond>k__BackingField: 18
   <StaminaRecoveryDelay>k__BackingField: 1
   <StandingHeight>k__BackingField: 2
-  <CrouchHeight>k__BackingField: 1
+  <CrouchHeight>k__BackingField: 1.15
+  <SlideDuration>k__BackingField: 0.85
+  <SlideSpeedMultiplier>k__BackingField: 2.8
+  <SlidePoseSpeed>k__BackingField: 6
+  <SlideFovBoost>k__BackingField: 6
+  <SlideCameraRoll>k__BackingField: 5
+  <SlideCameraDip>k__BackingField: 0.12
+  <LeanDistance>k__BackingField: 0.4
+  <LeanAngle>k__BackingField: 14
+  <LeanSmoothTime>k__BackingField: 0.18
   <RotationSpeed>k__BackingField: 12
   <GroundSnapDistance>k__BackingField: 5
   <LookSensitivity>k__BackingField: 2

@@ -7,43 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Black_Deep.002
-    second: {fileID: -9156565887426333557, guid: cbac32f6e3aed0c449d61cb4e99aef35, type: 3}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Body_Black.002
-    second: {fileID: -1880482320368850755, guid: cbac32f6e3aed0c449d61cb4e99aef35, type: 3}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Gray_Dark.002
-    second: {fileID: -4988668409144464662, guid: cbac32f6e3aed0c449d61cb4e99aef35, type: 3}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Gray_Light.001
-    second: {fileID: -174095091298844415, guid: cbac32f6e3aed0c449d61cb4e99aef35, type: 3}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Hero Sleeve Inner Fabric
-    second: {fileID: -7247035408122626406, guid: cbac32f6e3aed0c449d61cb4e99aef35, type: 3}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: Hero_Paint_Material
     second: {fileID: 2100000, guid: 70582d1b2f6c47440806bd6d866ee4c6, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Orange.002
-    second: {fileID: 9003353085549565770, guid: cbac32f6e3aed0c449d61cb4e99aef35, type: 3}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Orange_Dark.001
-    second: {fileID: -5614589826241402849, guid: cbac32f6e3aed0c449d61cb4e99aef35, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -94,7 +94,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
                 weapons[i].SetAimingProvider(() => _playerCamera != null && _playerCamera.IsAiming);
             }
 
-            player.Initialize(_input, motor, combat, playerConfig, _playerStateService.Health, noiseEmitter);
+            var audioConfig = _configsProviderService.GetConfig<PlayerAudioConfig>();
+            var audio = new PlayerAudio(instance.GetComponent<AudioSource>(), audioConfig, motor);
+            player.Initialize(_input, motor, combat, playerConfig, _playerStateService.Health, audio, noiseEmitter);
             _damageableRegistry.Register(player, instance.GetComponentsInChildren<Collider>(true));
             DamageUtility.Configure(_damageableRegistry);
 
@@ -115,7 +117,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
                 weaponVisualFollow,
                 playerConfig,
                 _assetsLoader,
-                () => _playerCamera.AddFireShake(),
+                _playerCamera.AddFireShake,
                 firstPerson,
                 _playerCamera.LookCamera.transform);
             player.SetWeaponView(weaponView, inventory);

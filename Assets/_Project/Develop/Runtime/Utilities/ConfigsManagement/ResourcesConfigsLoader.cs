@@ -32,6 +32,7 @@ namespace _Project.Develop.Runtime.Utilities.ConfigsManagement
             {typeof(MissionSuppliesConfig), "Configs/MissionSuppliesConfig"},
             {typeof(GrenadeConfig), "Configs/GrenadeConfig"},
             {typeof(PlayerConfig), "Configs/PlayerConfig"},
+            {typeof(PlayerAudioConfig), "Configs/PlayerAudioConfig"},
             {typeof(PlayerWeaponInventoryConfig), "Configs/PlayerWeaponInventoryConfig"},
             {typeof(EnemyConfig), "Configs/EnemyConfig"},
             {typeof(NoiseConfig), "Configs/NoiseConfig"},

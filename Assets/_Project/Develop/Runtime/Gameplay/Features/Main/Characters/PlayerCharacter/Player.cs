@@ -17,6 +17,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         private IInputService _input;
         private PlayerMotor _motor;
         private PlayerCombatController _combat;
+        private PlayerAudio _audio;
         private PlayerNoiseEmitter _noiseEmitter;
         private PlayerWeaponView _weaponView;
         private WeaponInventory _weaponInventory;
@@ -32,6 +33,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         public PlayerCombatController Combat => _combat;
         public float Stamina => _motor?.Stamina ?? 0f;
         public float MaxStamina => _motor?.MaxStamina ?? 0f;
+        public bool IsSliding => _motor != null && _motor.IsSliding;
         public bool IsCrouching => _motor != null && _motor.IsCrouching;
         public bool IsSprinting => _motor != null && _motor.IsSprinting;
         public bool IsGrounded => _motor != null && _motor.IsGrounded;
@@ -50,12 +52,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             PlayerCombatController combat,
             PlayerConfig playerConfig,
             int currentHealth,
+            PlayerAudio audio,
             PlayerNoiseEmitter noiseEmitter = null)
         {
             _input = input;
             _motor = motor;
             _combat = combat;
             _noiseEmitter = noiseEmitter;
+            _audio = audio;
 
             InitializeHealth(currentHealth, playerConfig.Health);
 
@@ -79,7 +83,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             _weaponInventory = weaponInventory;
 
             _weaponInventory.WeaponChanged += OnWeaponViewChanged;
-            _weaponView.Show(_weaponInventory.CurrentWeapon);
+            OnWeaponViewChanged(_weaponInventory.CurrentWeapon);
         }
 
         public void SetControlMode(PlayerControlMode mode)
@@ -103,6 +107,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             _motor.SetSprintHeld(_input.IsSprintHeld);
             _motor.Tick(deltaTime);
             _noiseEmitter?.Tick(deltaTime);
+
+            if (!IsDead)
+                _audio.Tick(deltaTime);
+
             _combat.Tick(deltaTime, _input.IsShootHeld);
         }
 
@@ -125,6 +133,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         private void OnWeaponViewChanged(IWeapon weapon)
         {
             _weaponView?.Show(weapon);
+            _audio.SetWeapon(weapon);
         }
 
         private void ClearWeaponView()
@@ -135,6 +144,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
                 _weaponInventory = null;
             }
 
+            _audio?.SetWeapon(null);
             _weaponView?.Clear();
             _weaponView = null;
         }
@@ -144,7 +154,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             if (_controlMode == PlayerControlMode.Locked)
                 return;
 
-            _motor.ToggleCrouch();
+            _motor.ToggleCrouch(_input.IsSprintHeld);
         }
 
         private void OnJump()
