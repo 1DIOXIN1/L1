@@ -31,6 +31,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         public bool HasLastKnownPlayerPosition { get; set; }
         public bool IsSearchingLastKnown { get; set; }
         public Vector3 InvestigatePosition { get; set; }
+        public bool InvestigatingGlass { get; set; }
         public bool HasInvestigateTarget { get; set; }
 
         public EnemyContext(

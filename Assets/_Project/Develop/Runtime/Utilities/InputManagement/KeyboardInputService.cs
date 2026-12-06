@@ -6,6 +6,8 @@ namespace _Project.Develop.Runtime.Utilities.InputManagement
 {
     public class KeyboardInputService : Controller, IInputService
     {
+        private const KeyCode ArsenalKey = KeyCode.Tab;
+
         public event Action ResetPressed;
         public event Action<char> CharEntered;
         public event Action SelectFirstMode;
@@ -28,6 +30,7 @@ namespace _Project.Develop.Runtime.Utilities.InputManagement
         public bool EmpReleased { get; private set; }
         public bool EmpHeld { get; private set; }
 
+        public float LeanInput { get; private set; }
         public bool IsShootHeld { get; private set; }
         public bool IsAimHeld { get; private set; }
         public bool IsArsenalHeld { get; private set; }
@@ -46,12 +49,14 @@ namespace _Project.Develop.Runtime.Utilities.InputManagement
         public void SetContext(InputContext context)
         {
             _context = context;
+            LeanInput = 0f;
             ClearSupplyInput();
         }
 
         public override void Disable()
         {
             base.Disable();
+            LeanInput = 0f;
             ClearSupplyInput();
         }
 
@@ -104,7 +109,7 @@ namespace _Project.Develop.Runtime.Utilities.InputManagement
             IsAimHeld = false;
             IsSprintHeld = false;
             LookDelta = Vector2.zero;
-            IsArsenalHeld = Input.GetKey(KeyCode.E);
+            IsArsenalHeld = Input.GetKey(ArsenalKey);
         }
 
         private void ProcessPhoneInput()
@@ -143,17 +148,19 @@ namespace _Project.Develop.Runtime.Utilities.InputManagement
             Vector3 direction = new Vector3(Input.GetAxisRaw("Horizontal"), 0, Input.GetAxisRaw("Vertical"));
             Move?.Invoke(direction);
 
-            if (Input.GetKeyDown(KeyCode.LeftControl))
-                Crouch?.Invoke();
+            LeanInput = (Input.GetKey(KeyCode.E) ? 1f : 0f) - (Input.GetKey(KeyCode.Q) ? 1f : 0f);
 
             IsSprintHeld = Input.GetKey(KeyCode.LeftShift);
+
+            if (Input.GetKeyDown(KeyCode.LeftControl))
+                Crouch?.Invoke();
 
             if (Input.GetKeyDown(KeyCode.Space))
                 Jump?.Invoke();
 
             IsShootHeld = Input.GetMouseButton(0);
             IsAimHeld = Input.GetMouseButton(1);
-            IsArsenalHeld = Input.GetKey(KeyCode.E);
+            IsArsenalHeld = Input.GetKey(ArsenalKey);
 
             if (Input.GetKeyDown(KeyCode.V))
                 ToggleStunGun?.Invoke();

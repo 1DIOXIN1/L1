@@ -17,8 +17,20 @@ namespace _Project.Develop.Runtime.Configs.Meta.Characters.Player
         [field: SerializeField] public float RotationSpeed { get; private set; } = 12f;
         [field: SerializeField] public float GroundSnapDistance { get; private set; } = 5f;
         [field: SerializeField] public float StandingHeight { get; private set; } = 2f;
-        [field: SerializeField] public float CrouchHeight { get; private set; } = 1f;
-        [field: SerializeField, Min(0.01f)] public float CrouchHeightSmoothTime { get; private set; } = 0.1f;
+        [field: SerializeField] public float CrouchHeight { get; private set; } = 1.15f;
+
+        [field: Header("Slide")]
+        [field: SerializeField, Min(0.1f)] public float SlideDuration { get; private set; } = 0.85f;
+        [field: SerializeField, Min(1f)] public float SlideSpeedMultiplier { get; private set; } = 2.8f;
+        [field: SerializeField, Min(0f)] public float SlidePoseSpeed { get; private set; } = 6f;
+        [field: SerializeField, Min(0f)] public float SlideFovBoost { get; private set; } = 6f;
+        [field: SerializeField, Min(0f)] public float SlideCameraRoll { get; private set; } = 5f;
+        [field: SerializeField, Min(0f)] public float SlideCameraDip { get; private set; } = 0.12f;
+
+        [field: Header("Lean")]
+        [field: SerializeField, Min(0.01f)] public float LeanDistance { get; private set; } = 0.4f;
+        [field: SerializeField] public float LeanAngle { get; private set; } = 14f;
+        [field: SerializeField, Min(0f)] public float LeanSmoothTime { get; private set; } = 0.18f;
 
         [field: Header("Stamina")]
         [field: SerializeField] public float MaxStamina { get; private set; } = 100f;

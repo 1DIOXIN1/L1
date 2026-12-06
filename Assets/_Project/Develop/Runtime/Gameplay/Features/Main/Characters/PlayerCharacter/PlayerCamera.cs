@@ -21,6 +21,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         private PlayerWeaponVisualFollow _weaponVisualFollow;
         private Vector3 _offsetVelocity;
         private float _currentFov;
+        private float _lean;
+        private float _leanVelocity;
+        private float _slidePose;
+        private Vector3 _standingPivot;
         private Vector3 _shakePosition;
         private Vector3 _shakeEuler;
 
@@ -37,6 +41,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             _player = player;
             _input = input;
             _config = config;
+            _standingPivot = lookPivot.localPosition;
             _controller = new PlayerCameraController(player.transform, lookPivot, config);
             _currentFov = config.CameraDefaultFov;
             _shakePosition = Vector3.zero;
@@ -110,8 +115,33 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
             float deltaTime = Time.deltaTime;
             _controller.Apply();
+            UpdatePosture(deltaTime);
             UpdateCameraRig(deltaTime);
             _weaponVisualFollow.Tick(deltaTime);
+        }
+
+        private void UpdatePosture(float deltaTime)
+        {
+            Vector3 pivot = _standingPivot;
+
+            if (_player.IsCrouching)
+                pivot.y -= (_config.StandingHeight - _config.CrouchHeight) * 0.5f;
+
+            _slidePose = Mathf.MoveTowards(_slidePose, _player.IsSliding ? 1f : 0f, deltaTime * _config.SlidePoseSpeed);
+            pivot.y -= _config.SlideCameraDip * _slidePose;
+
+            float target = _input.LeanInput * _config.LeanDistance;
+            _lean = Mathf.SmoothDamp(_lean, target, ref _leanVelocity, _config.LeanSmoothTime, Mathf.Infinity, deltaTime);
+            Vector3 cameraOffset = IsAiming ? _config.CameraAimOffset : _config.CameraDefaultOffset;
+            Vector3 origin = transform.TransformPoint(pivot) + lookPivot.rotation * cameraOffset;
+            Vector3 direction = transform.right * Mathf.Sign(_lean);
+
+            if (Mathf.Abs(_lean) > 0f && Physics.SphereCast(origin, 0.16f, direction, out RaycastHit hit,
+                    Mathf.Abs(_lean), Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                _lean = Mathf.Sign(_lean) * Mathf.Max(0f, hit.distance - 0.02f);
+
+            lookPivot.localPosition = pivot + Vector3.right * _lean;
+            lookPivot.localRotation *= Quaternion.Euler(0f, 0f, -_config.LeanAngle * _lean / _config.LeanDistance - _config.SlideCameraRoll * _slidePose);
         }
 
         private void UpdateCameraRig(float deltaTime)
@@ -132,6 +162,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             lookCamera.transform.localRotation = Quaternion.Euler(_shakeEuler);
 
             float targetFov = IsAiming ? _config.CameraAimFov : _config.CameraDefaultFov;
+            targetFov += _config.SlideFovBoost * _slidePose;
             _currentFov = Mathf.Lerp(_currentFov, targetFov, 1f - Mathf.Exp(-_config.CameraFovLerpSpeed * deltaTime));
             lookCamera.fieldOfView = _currentFov;
         }

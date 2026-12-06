@@ -12,13 +12,15 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
         private Vector3 _moveInput;
         private float _verticalVelocity;
-        private float _heightVelocity;
         private bool _jumpRequested;
         private float _stamina;
         private float _staminaRecoveryTimer;
         private float _freeSprintUntil;
         private bool _isCrouching;
         private bool _sprintHeld;
+        private readonly float _standingRadius;
+        private float _slideTime;
+        private Vector3 _slideDirection;
 
         public PlayerMotor(
             CharacterController characterController,
@@ -31,6 +33,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             _viewTransform = viewTransform;
             _config = config;
             _stamina = config.MaxStamina;
+            _standingRadius = characterController.radius;
 
             ApplyCharacterHeight(config.StandingHeight);
             SnapToGround();
@@ -38,8 +41,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
         public float Stamina => _stamina;
         public float MaxStamina => _config.MaxStamina;
+        public bool IsSliding => _slideTime > 0f;
         public bool IsCrouching => _isCrouching;
         public bool IsSprinting { get; private set; }
+        public float PlanarSpeed { get; private set; }
         public bool IsMovingHorizontally { get; private set; }
         public bool IsGrounded => _characterController != null && _characterController.isGrounded;
         public uint JumpSequence { get; private set; }
@@ -78,14 +83,25 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             JumpAirTime = 2f * _verticalVelocity / -_config.Gravity;
         }
 
-        public void ToggleCrouch()
+        public void ToggleCrouch(bool sprintHeld)
         {
+            if (_slideTime > 0f || (_isCrouching && !CanStand()))
+                return;
+
+            _sprintHeld = sprintHeld;
+
+            if (CanSprint() && IsGrounded)
+            {
+                _slideDirection = GetPlanarMoveDirection().normalized;
+                _slideTime = _config.SlideDuration;
+            }
+
             _isCrouching = !_isCrouching;
+            ApplyCharacterHeight(_isCrouching ? _config.CrouchHeight : _config.StandingHeight);
         }
 
         public void Tick(float deltaTime)
         {
-            UpdateCharacterHeight(deltaTime);
             IsSprinting = CanSprint();
             UpdateStamina(deltaTime);
 
@@ -97,6 +113,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
                 speed *= _config.SprintSpeedMultiplier;
 
             Vector3 planarMove = GetPlanarMoveDirection();
+
+            if (_slideTime > 0f)
+            {
+                planarMove = _slideDirection;
+                speed = Mathf.Lerp(speed, _config.Speed * _config.SlideSpeedMultiplier, _slideTime / _config.SlideDuration);
+                _slideTime = Mathf.Max(0f, _slideTime - deltaTime);
+            }
+
             PlanarMoveDirection = planarMove;
             Vector3 motion = planarMove * speed;
 
@@ -108,7 +132,13 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             float verticalBeforeMove = _verticalVelocity;
             motion.y = _verticalVelocity;
 
-            _characterController.Move(motion * deltaTime);
+            Vector3 beforeMove = _transform.position;
+            CollisionFlags contacts = _characterController.Move(motion * deltaTime);
+
+            float forwardTravel = Vector3.Dot(_transform.position - beforeMove, _slideDirection);
+
+            if ((contacts & CollisionFlags.Sides) != 0 && forwardTravel < speed * deltaTime * 0.2f)
+                _slideTime = 0f;
 
             bool grounded = _characterController.isGrounded;
             if (_jumpRequested)
@@ -126,6 +156,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
             Vector3 planarVelocity = _characterController.velocity;
             planarVelocity.y = 0f;
+            PlanarSpeed = planarVelocity.magnitude;
             IsMovingHorizontally = planarVelocity.sqrMagnitude > 0.05f ||
                                    (_moveInput.sqrMagnitude > 0.01f && grounded);
         }
@@ -156,33 +187,29 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             _stamina = Mathf.Min(_config.MaxStamina, _stamina + _config.StaminaRecoveryPerSecond * deltaTime);
         }
 
-        private void UpdateCharacterHeight(float deltaTime)
+        private bool CanStand()
         {
-            if (deltaTime <= 0f)
-                return;
+            float radius = _standingRadius;
+            Vector3 center = _transform.TransformPoint(_characterController.center);
+            Vector3 feet = center - Vector3.up * (_characterController.height * 0.5f);
+            Vector3 start = feet + Vector3.up * (radius + _characterController.skinWidth);
+            Vector3 end = feet + Vector3.up * (_config.StandingHeight - radius);
+            Collider[] overhead = Physics.OverlapCapsule(start, end, radius - 0.01f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
-            float targetHeight = _isCrouching ? _config.CrouchHeight : _config.StandingHeight;
-            if (Mathf.Abs(_characterController.height - targetHeight) <= 0.001f)
+            foreach (Collider obstacle in overhead)
             {
-                _heightVelocity = 0f;
-                if (_characterController.height != targetHeight)
-                    ApplyCharacterHeight(targetHeight);
-                return;
+                if (!obstacle.transform.IsChildOf(_transform))
+                    return false;
             }
 
-            float height = Mathf.SmoothDamp(
-                _characterController.height,
-                targetHeight,
-                ref _heightVelocity,
-                Mathf.Max(0.01f, _config.CrouchHeightSmoothTime),
-                Mathf.Infinity,
-                deltaTime);
-            ApplyCharacterHeight(height);
+            return true;
         }
 
         private void ApplyCharacterHeight(float height)
         {
             float bottomY = GetBottomY();
+            _characterController.radius = Mathf.Min(_standingRadius, height * 0.5f);
             _characterController.height = height;
             _characterController.center = new Vector3(
                 _characterController.center.x,
@@ -211,7 +238,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             RaycastHit[] hits = Physics.RaycastAll(
                 _transform.position + Vector3.up * _config.GroundSnapDistance,
                 Vector3.down,
-                _config.GroundSnapDistance * 2f);
+                _config.GroundSnapDistance * 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
             foreach (RaycastHit hit in hits)
             {

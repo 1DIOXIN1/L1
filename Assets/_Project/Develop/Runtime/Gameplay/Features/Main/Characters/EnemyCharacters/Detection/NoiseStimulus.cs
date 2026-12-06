@@ -8,7 +8,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         Gunshot = 1,
         Footstep = 2,
         ThrownObject = 3,
-        Alarm = 4
+        Alarm = 4,
+        BrokenGlass = 5
     }
 
     public readonly struct NoiseStimulus

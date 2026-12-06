@@ -27,6 +27,7 @@ namespace _Project.Develop.Runtime.Utilities.InputManagement
         bool EmpReleased { get; }
         bool EmpHeld { get; }
 
+        float LeanInput { get; }
         bool IsShootHeld { get; }
         bool IsAimHeld { get; }
         bool IsArsenalHeld { get; }
