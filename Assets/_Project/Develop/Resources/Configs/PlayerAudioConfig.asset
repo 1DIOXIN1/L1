@@ -12,12 +12,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec16a7528e9c42008fd0d1a45fc0ee04, type: 3}
   m_Name: PlayerAudioConfig
   m_EditorClassIdentifier: 
-  <Footstep>k__BackingField: {fileID: 8300000, guid: 0b48b13aebdd46b2a9b75a513dc8c38e, type: 3}
+  <Footstep>k__BackingField: {fileID: 8300000, guid: 2299f8bc287631943a47b8cbca866ed6, type: 3}
   <Slide>k__BackingField: {fileID: 8300000, guid: 952fd69f610641df81090762af981319, type: 3}
   <Shot>k__BackingField: {fileID: 8300000, guid: 24f545c294a048c5a3c9f396ab128366, type: 3}
-  <Zap>k__BackingField: {fileID: 8300000, guid: 1f00814ae76441b686f94ac0f61aaa89, type: 3}
-  <StepDistance>k__BackingField: 1.65
-  <StepVolume>k__BackingField: 0.35
-  <CrouchVolume>k__BackingField: 0.14
+  <Zap>k__BackingField: {fileID: 8300000, guid: f991de3abcdbd12439bd2e799b38a949, type: 3}
+  <Footsteps>k__BackingField:
+  - {fileID: 8300000, guid: 2299f8bc287631943a47b8cbca866ed6, type: 3}
+  - {fileID: 8300000, guid: ba69f99c563560e4ca0e9aa1291f2ad7, type: 3}
+  - {fileID: 8300000, guid: f2035ccf928114c4ca26a4c5f39130b8, type: 3}
+  - {fileID: 8300000, guid: 1949c76c2910c234a9a01a603d35fd17, type: 3}
+  - {fileID: 8300000, guid: 9ffd63a2e7b9b0245bbeaeb70c4e9413, type: 3}
+  - {fileID: 8300000, guid: 5d7bf93d0e063d840b15ba7ba672fb6d, type: 3}
+  <RifleShots>k__BackingField:
+  - {fileID: 8300000, guid: 941c73416ef59a847b7675132f030751, type: 3}
+  - {fileID: 8300000, guid: f418bfafbef999144bc44582bb90b798, type: 3}
+  - {fileID: 8300000, guid: 3cae789e6528e4548b4d141e4e567915, type: 3}
+  - {fileID: 8300000, guid: a66c38b7909610648bd4a9955427288a, type: 3}
+  - {fileID: 8300000, guid: a015d61ef0b40c742a466f9bbbab4630, type: 3}
+  - {fileID: 8300000, guid: d7290cf86cc06224399e33d51a8fb5a7, type: 3}
+  - {fileID: 8300000, guid: 48c462a0a02aa784795e9456c64170e5, type: 3}
+  - {fileID: 8300000, guid: fc4161e0eee8b8841952ed58e22a5326, type: 3}
+  <PistolShot>k__BackingField: {fileID: 8300000, guid: 53d7151c9e5619844a9e4fb7b9395190, type: 3}
+  <RifleReload>k__BackingField: {fileID: 8300000, guid: 8d2d5d782c3b9d148bb5419cd88512cb, type: 3}
+  <PistolReload>k__BackingField: {fileID: 8300000, guid: 278428da8a95d8649936d0151e4f774e, type: 3}
+  <Jump>k__BackingField:
+  - {fileID: 8300000, guid: 617c06ab32d133d4498d75cb9e2e51cb, type: 3}
+  - {fileID: 8300000, guid: 44d1eea4cf32bb14998206d980709347, type: 3}
+  - {fileID: 8300000, guid: 1a7f81226e78f924798b94fc9a8b95b9, type: 3}
+  - {fileID: 8300000, guid: 67a787ddb0df94c4e9837a05149de935, type: 3}
+  - {fileID: 8300000, guid: 2d3d25f8e9a15c84385bfa9b9e3785aa, type: 3}
+  - {fileID: 8300000, guid: bb8aa3adc048ce045af1d6eb1a017005, type: 3}
+  - {fileID: 8300000, guid: fc8b1496a705d8442b5271f623846922, type: 3}
+  - {fileID: 8300000, guid: 42350c471d7ea2847b8f9699046ff855, type: 3}
+  <Landing>k__BackingField:
+  - {fileID: 8300000, guid: 8861bbf021bc8c2429eb6d6384de1bdf, type: 3}
+  - {fileID: 8300000, guid: edd2925adf7defc469f10e6438353dae, type: 3}
+  - {fileID: 8300000, guid: 9ef4508253631734288d9c51cb8f882e, type: 3}
+  - {fileID: 8300000, guid: 289bd28a18efe6f479fbceb16902ba64, type: 3}
+  - {fileID: 8300000, guid: 83bbc4a82df23a14fb55c2daa4260ae0, type: 3}
+  - {fileID: 8300000, guid: 511077fd40f926446a78dbaf3f2eacb7, type: 3}
+  - {fileID: 8300000, guid: f766c22604aa66647a94d53cdbb09f85, type: 3}
+  - {fileID: 8300000, guid: 1ed847608fe2649419c1b0e9516fc0f2, type: 3}
+  <RifleVolume>k__BackingField: 0.7
+  <PistolVolume>k__BackingField: 0.7
+  <ZapVolume>k__BackingField: 0.5
+  <ReloadVolume>k__BackingField: 0.65
+  <JumpVolume>k__BackingField: 0.85
+  <LandingVolume>k__BackingField: 0.8
+  <StepDistance>k__BackingField: 1.9
+  <StepVolume>k__BackingField: 0.85
+  <CrouchVolume>k__BackingField: 0.3825
   <SlideVolume>k__BackingField: 0.55
   <ShotVolume>k__BackingField: 0.65

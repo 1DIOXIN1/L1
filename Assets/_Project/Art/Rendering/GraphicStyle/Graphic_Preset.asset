@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69dd014a0be786e4283e731b6f1cf56c, type: 3}
+  m_Name: Graphic_Preset
+  m_EditorClassIdentifier: 
+  displayName: Graphic / Lightmatter
+  surfaceShader: {fileID: 4800000, guid: 92e9f1ae0236a344785f4bda4e715db1, type: 3}
+  colorProfile: {fileID: 11400000, guid: d09695152019eb540a47cf1b937b98b7, type: 2}
+  settings:
+    shader: {fileID: 4800000, guid: 170e695c4535abb4c8b2ae5f0aae39bf, type: 3}
+    strength: 1
+    tonalBands: 0.12
+    bandCount: 4
+    outlineStrength: 0.54
+    outlinePixels: 0.85
+    normalThreshold: 0.43
+    depthThreshold: 0.035
+    outlineFadeDistance: 4
+    showInSceneView: 1
+    livingShadows: 1
+    materialStyle: 0.1
+    textureDetail: 0.5
+    normalDetail: 0.15
+    shadowThreshold: 0.45
+    keyThreshold: 0.7
+    painterly: 0
+    painterlyShadowLift: 0.34
+    painterlyDesaturation: 0.39
+    brushTexture: {fileID: 0}
+    brushStrength: 0.65
+    brushScale: 0.65
+    paintedHighlights: 0.55

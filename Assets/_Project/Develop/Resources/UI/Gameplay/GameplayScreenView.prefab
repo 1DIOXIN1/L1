@@ -5286,6 +5286,7 @@ MonoBehaviour:
   settingsPanelView: {fileID: 8200000000000000001}
   mapPanelView: {fileID: 8300000000000000001}
   questsPanelView: {fileID: 8400000000000000001}
+  modelPrefab: {fileID: 1150837135285795907, guid: 891a6b9b3f82bbd48a552936c063c03d, type: 3}
 --- !u!1 &6883613868305509694
 GameObject:
   m_ObjectHideFlags: 0

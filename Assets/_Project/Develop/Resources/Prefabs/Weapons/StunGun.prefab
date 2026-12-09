@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 12}
+  - component: {fileID: 3638957329488700544}
   m_Layer: 0
   m_Name: StunGun
   m_TagString: Untagged
@@ -315,3 +316,19 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &3638957329488700544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 11}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee3412708745f8748a6bdc5451726759, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  style: {fileID: -8284906801975203172, guid: 40e3c16f5965f7b479bea31795171188, type: 2}
+  graphicShader: {fileID: 4800000, guid: 92e9f1ae0236a344785f4bda4e715db1, type: 3}
+  painterlyShader: {fileID: 4800000, guid: 2f198546a95918b4aacff99e79244e66, type: 3}
+  brush: {fileID: 2800000, guid: ee98ac25d026a08439d240ae2fc1d872, type: 3}

@@ -8,57 +8,128 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
     public sealed class PlayerAudio
     {
         private readonly AudioSource _source;
+        private readonly AudioSource _reloadSource;
         private readonly PlayerAudioConfig _config;
         private readonly PlayerMotor _motor;
         private IWeapon _weapon;
         private float _stepTravel;
         private bool _wasSliding;
+        private bool _wasReloading;
+        private uint _jumpSequence;
+        private int _lastStep = -1;
+        private int _lastRifleShot = -1;
+        private int _lastJump = -1;
+        private int _lastLanding = -1;
 
-        public PlayerAudio(AudioSource source, PlayerAudioConfig config, PlayerMotor motor)
+        public PlayerAudio(AudioSource source, PlayerAudioConfig config, PlayerMotor motor, AudioSource reloadSource = null)
         {
             _source = source;
+            _reloadSource = reloadSource;
             _config = config;
             _motor = motor;
+            _jumpSequence = motor.JumpSequence;
         }
 
         public void SetWeapon(IWeapon weapon)
         {
             if (_weapon != null)
                 _weapon.Fired -= PlayShot;
-
+            if (_reloadSource != null)
+                _reloadSource.Stop();
+            _wasReloading = false;
             _weapon = weapon;
-
             if (_weapon != null)
                 _weapon.Fired += PlayShot;
         }
 
         public void Tick(float deltaTime)
         {
+            TickReload();
             if (_motor.IsSliding && !_wasSliding)
-                _source.PlayOneShot(_config.Slide, _config.SlideVolume);
-
+                Play(_config.Slide, _config.SlideVolume);
             _wasSliding = _motor.IsSliding;
 
-            if (_wasSliding || !_motor.IsGrounded)
+            if (_jumpSequence != _motor.JumpSequence)
+            {
+                _jumpSequence = _motor.JumpSequence;
+                _stepTravel = 0f;
+                Play(Choose(_config.Jump, ref _lastJump), _config.JumpVolume);
+                return;
+            }
+            if (_motor.JustLanded)
+            {
+                _stepTravel = 0f;
+                Play(Choose(_config.Landing, ref _lastLanding),
+                    _config.LandingVolume * Mathf.Lerp(.55f, 1.3f, _motor.LandingStrength));
+                return;
+            }
+            if (_wasSliding || !_motor.IsGrounded || _motor.PlanarSpeed < .01f)
             {
                 _stepTravel = 0f;
                 return;
             }
-
             _stepTravel += _motor.PlanarSpeed * deltaTime;
-
             if (_stepTravel < _config.StepDistance)
                 return;
-
-            _stepTravel = 0f;
+            _stepTravel %= _config.StepDistance;
             float volume = _motor.IsCrouching ? _config.CrouchVolume : _config.StepVolume;
-            _source.PlayOneShot(_config.Footstep, volume);
+            Play(Choose(_config.Footsteps, ref _lastStep) ?? _config.Footstep, volume);
+        }
+
+        private void TickReload()
+        {
+            bool reloading = _weapon != null && _weapon.IsReloading;
+            if (_reloadSource != null && reloading != _wasReloading)
+            {
+                _reloadSource.Stop();
+                AudioClip clip = _weapon.Type == WeaponType.Ak74 ? _config.RifleReload
+                    : _weapon.Type == WeaponType.Usp ? _config.PistolReload : null;
+                if (reloading && clip != null)
+                {
+                    float duration = _weapon is _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.Weapon weapon ? weapon.ReloadDuration : clip.length;
+                    _reloadSource.clip = clip;
+                    _reloadSource.pitch = clip.length / Mathf.Max(duration, .01f);
+                    _reloadSource.volume = _config.ReloadVolume;
+                    _reloadSource.Play();
+                }
+            }
+            _wasReloading = reloading;
         }
 
         private void PlayShot()
         {
-            AudioClip clip = _weapon.Type == WeaponType.StunGun ? _config.Zap : _config.Shot;
-            _source.PlayOneShot(clip, _config.ShotVolume);
+            switch (_weapon.Type)
+            {
+                case WeaponType.StunGun:
+                    Play(_config.Zap, _config.ZapVolume);
+                    break;
+                case WeaponType.Ak74:
+                    Play(Choose(_config.RifleShots, ref _lastRifleShot) ?? _config.Shot, _config.RifleVolume);
+                    break;
+                case WeaponType.Usp:
+                    Play(_config.PistolShot ?? _config.Shot, _config.PistolVolume);
+                    break;
+                default:
+                    Play(_config.Shot, _config.ShotVolume);
+                    break;
+            }
+        }
+
+        private void Play(AudioClip clip, float volume)
+        {
+            if (_source != null && clip != null)
+                _source.PlayOneShot(clip, Mathf.Clamp01(volume));
+        }
+
+        private static AudioClip Choose(AudioClip[] clips, ref int lastIndex)
+        {
+            if (clips == null || clips.Length == 0)
+                return null;
+            int index = Random.Range(0, clips.Length > 1 && lastIndex >= 0 ? clips.Length - 1 : clips.Length);
+            if (clips.Length > 1 && lastIndex >= 0 && index >= lastIndex)
+                index++;
+            lastIndex = index;
+            return clips[index];
         }
     }
 }

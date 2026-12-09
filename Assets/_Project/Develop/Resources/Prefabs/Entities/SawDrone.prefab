@@ -543,6 +543,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b3c31fdb16ce9de4495e167018b920c9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4656999468399808037}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b3c31fdb16ce9de4495e167018b920c9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7274159656417148773}
   m_SourcePrefab: {fileID: 100100000, guid: b3c31fdb16ce9de4495e167018b920c9, type: 3}
 --- !u!1 &431181759177898834 stripped
 GameObject:
@@ -1670,3 +1673,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2836274205433168255, guid: 30cc2c8f3b8cafd4182094fe40df26f2, type: 3}
   m_PrefabInstance: {fileID: 7695095251667256099}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7274159656417148773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 431181759177898834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee3412708745f8748a6bdc5451726759, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  style: {fileID: -8284906801975203172, guid: 40e3c16f5965f7b479bea31795171188, type: 2}
+  graphicShader: {fileID: 4800000, guid: 92e9f1ae0236a344785f4bda4e715db1, type: 3}
+  painterlyShader: {fileID: 4800000, guid: 2f198546a95918b4aacff99e79244e66, type: 3}
+  brush: {fileID: 2800000, guid: ee98ac25d026a08439d240ae2fc1d872, type: 3}

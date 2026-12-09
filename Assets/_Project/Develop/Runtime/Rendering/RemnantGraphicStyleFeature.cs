@@ -26,6 +26,13 @@ namespace _Project.Develop.Runtime.Rendering
             [Range(0f,1f)] public float normalDetail = 0.16f;
             [Range(0.05f,1f)] public float shadowThreshold = 0.20f;
             [Range(0.3f,2f)] public float keyThreshold = 0.78f;
+            public bool painterly;
+            [Range(0f,1f)] public float painterlyShadowLift = .34f;
+            [Range(0f,1f)] public float painterlyDesaturation = .39f;
+            public Texture2D brushTexture;
+            [Range(0f,1f)] public float brushStrength = 0.65f;
+            [Range(0.1f,3f)] public float brushScale = 0.65f;
+            [Range(0f,1f)] public float paintedHighlights = 0.55f;
             [NonSerialized] public float previewTime = -1f;
         }
 
@@ -55,6 +62,9 @@ namespace _Project.Develop.Runtime.Rendering
         {
             Shader.SetGlobalVector("_RemnantGraphicSurface", new Vector4(settings.materialStyle,settings.textureDetail,settings.normalDetail,0.025f));
             Shader.SetGlobalVector("_RemnantGraphicLighting", new Vector4(settings.shadowThreshold,settings.keyThreshold,0.46f,0.13f));
+            Shader.SetGlobalVector("_RemnantPainterlySurface", new Vector4(settings.brushStrength, settings.brushScale, settings.paintedHighlights, settings.textureDetail));
+            if (settings.brushTexture != null) Shader.SetGlobalTexture("_RemnantBrushMap", settings.brushTexture);
+            RemnantPaintedReflection.Apply(renderingData.cameraData.camera, settings.painterly);
             if (!SupportsCamera(renderingData.cameraData)) return;
             _pass.ConfigureInput(ScriptableRenderPassInput.Depth | ScriptableRenderPassInput.Normal);
             renderer.EnqueuePass(_pass);
@@ -81,6 +91,9 @@ namespace _Project.Develop.Runtime.Rendering
             private readonly Matrix4x4[] _zoneMatrices = new Matrix4x4[MaxZones];
             private readonly Vector4[] _zoneExtents = new Vector4[MaxZones];
             private readonly Vector4[] _zoneMotion = new Vector4[MaxZones];
+            private readonly Vector4[] _paintPositions = new Vector4[3];
+            private readonly Vector4[] _paintDirections = new Vector4[3];
+            private readonly Vector4[] _paintColors = new Vector4[3];
             private RTHandle _source;
             private RTHandle _temporary;
 
@@ -145,6 +158,32 @@ namespace _Project.Develop.Runtime.Rendering
                     _material.SetVectorArray("_ZoneMotion", _zoneMotion);
                 }
                 else _material.DisableKeyword("REMNANT_LIVING_SHADOWS");
+                if (_settings.painterly)
+                {
+                    _material.SetVector("_RemnantPainterlyGrade", new Vector4(_settings.painterlyShadowLift,
+                        _settings.painterlyDesaturation, 0f, 0f));
+                    RemnantWetPlatform.Apply(_material);
+                    int beams = 0;
+                    foreach (var beam in RemnantPaintedLightBeam.Active)
+                    {
+                        if (beam == null || !beam.isActiveAndEnabled || beam.gameObject.scene != renderingData.cameraData.camera.gameObject.scene &&
+                            beam.gameObject.scene != UnityEngine.SceneManagement.SceneManager.GetActiveScene()) continue;
+                        var position = beam.transform.position;
+                        var direction = beam.transform.forward;
+                        Color color = beam.tint.linear;
+                        _paintPositions[beams] = new Vector4(position.x, position.y, position.z, beam.length);
+                        _paintDirections[beams] = new Vector4(direction.x, direction.y, direction.z, beam.width);
+                        _paintColors[beams] = new Vector4(color.r, color.g, color.b, beam.density);
+                        if (++beams == _paintPositions.Length) break;
+                    }
+                    _material.SetInt("_PaintBeamCount", beams);
+                    if (beams != 0)
+                    {
+                        _material.SetVectorArray("_PaintBeamPosition", _paintPositions);
+                        _material.SetVectorArray("_PaintBeamDirection", _paintDirections);
+                        _material.SetVectorArray("_PaintBeamColor", _paintColors);
+                    }
+                }
                 CommandBuffer cmd = CommandBufferPool.Get();
                 using (new ProfilingScope(cmd, _profiling))
                 {

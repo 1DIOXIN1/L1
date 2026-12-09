@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69dd014a0be786e4283e731b6f1cf56c, type: 3}
+  m_Name: Painterly_Preset
+  m_EditorClassIdentifier: 
+  displayName: Painterly / Arcane
+  surfaceShader: {fileID: 4800000, guid: 2f198546a95918b4aacff99e79244e66, type: 3}
+  colorProfile: {fileID: 11400000, guid: 8bbaca17ad0b24c498a7a929da55cac0, type: 2}
+  settings:
+    shader: {fileID: 4800000, guid: 39021390b04a4e243b7e814f2f189171, type: 3}
+    strength: 0.82
+    tonalBands: 0.1
+    bandCount: 6
+    outlineStrength: 0.1
+    outlinePixels: 0.85
+    normalThreshold: 0.43
+    depthThreshold: 0.035
+    outlineFadeDistance: 26
+    showInSceneView: 1
+    livingShadows: 1
+    materialStyle: 0.1
+    textureDetail: 0.6
+    normalDetail: 0.15
+    shadowThreshold: 0.45
+    keyThreshold: 0.7
+    painterly: 1
+    painterlyShadowLift: 0.34
+    painterlyDesaturation: 0.28
+    brushTexture: {fileID: 2800000, guid: ee98ac25d026a08439d240ae2fc1d872, type: 3}
+    brushStrength: 0.61
+    brushScale: 0.46
+    paintedHighlights: 0.48

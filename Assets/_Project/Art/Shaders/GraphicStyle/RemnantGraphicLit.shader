@@ -80,7 +80,7 @@ Shader "REMNANT/Graphic Lit" {
         {
             Name "GraphicForward"
             Tags { "LightMode"="UniversalForwardOnly" }
-            Blend [_SrcBlend] [_DstBlend]
+            Blend [_SrcBlend] [_DstBlend], [_SrcBlendAlpha] [_DstBlendAlpha]
             ZWrite [_ZWrite]
             Cull [_Cull]
             HLSLPROGRAM
@@ -90,6 +90,7 @@ Shader "REMNANT/Graphic Lit" {
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
             #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #pragma multi_compile_local_fragment _ _SURFACE_TYPE_TRANSPARENT
             #pragma shader_feature_local_fragment _EMISSION
             #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
             #pragma shader_feature_local_fragment _OCCLUSIONMAP

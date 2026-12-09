@@ -25,6 +25,68 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Phone
         [SerializeField] private MapPanelView mapPanelView;
         [SerializeField] private QuestsPanelView questsPanelView;
 
+        private RectTransform _worldMenu;
+        private RectTransform _menuParent;
+        private CanvasGroup _displayGroup;
+        private RectTransform[] _menuItems;
+        private int[] _menuSiblingIndices;
+
+        public void MountMenu(RectTransform display)
+        {
+            _menuParent = (RectTransform)mapButton.transform.parent;
+            var background = (RectTransform)_menuParent.Find("MainVerticalBackground");
+            var items = new System.Collections.Generic.List<RectTransform>();
+            for (int i = 0; i < _menuParent.childCount; i++)
+            {
+                var child = _menuParent.GetChild(i) as RectTransform;
+                if (child == background || child == mapButton.transform ||
+                    child == questsButton?.transform || child == settingsButton?.transform ||
+                    child == messageButton?.transform)
+                    items.Add(child);
+            }
+
+            var menu = new GameObject("Phone menu", typeof(RectTransform), typeof(CanvasGroup));
+            menu.layer = gameObject.layer;
+            _worldMenu = (RectTransform)menu.transform;
+            _worldMenu.SetParent(display, false);
+            _worldMenu.sizeDelta = background != null ? background.rect.size : display.rect.size;
+            _displayGroup = menu.GetComponent<CanvasGroup>();
+
+            _menuItems = items.ToArray();
+            _menuSiblingIndices = new int[_menuItems.Length];
+            for (int i = 0; i < _menuItems.Length; i++)
+                _menuSiblingIndices[i] = _menuItems[i].GetSiblingIndex();
+
+            foreach (var item in _menuItems)
+                item.SetParent(_worldMenu, false);
+
+            SetDisplayInteractive(false);
+        }
+
+        public void SetDisplayInteractive(bool enabled)
+        {
+            if (_displayGroup == null) return;
+            _displayGroup.interactable = enabled;
+            _displayGroup.blocksRaycasts = enabled;
+        }
+
+        public void UnmountMenu()
+        {
+            if (_worldMenu == null) return;
+            for (int i = 0; i < _menuItems.Length; i++)
+            {
+                var item = _menuItems[i];
+                item.SetParent(_menuParent, false);
+                item.SetSiblingIndex(_menuSiblingIndices[i]);
+            }
+            Destroy(_worldMenu.gameObject);
+            _worldMenu = null;
+            _displayGroup = null;
+        }
+
+        [SerializeField] private PhoneModelView modelPrefab;
+        public PhoneModelView ModelPrefab => modelPrefab;
+
         public bool IsVisible => gameObject.activeSelf;
         public SettingsPanelView SettingsPanelView => settingsPanelView;
         public MapPanelView MapPanelView => mapPanelView;

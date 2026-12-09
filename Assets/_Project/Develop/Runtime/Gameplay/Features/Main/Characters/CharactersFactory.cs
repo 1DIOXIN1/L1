@@ -95,7 +95,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
             }
 
             var audioConfig = _configsProviderService.GetConfig<PlayerAudioConfig>();
-            var audio = new PlayerAudio(instance.GetComponent<AudioSource>(), audioConfig, motor);
+            var reloadAudio = instance.transform.Find("Weapon Reload Audio")?.GetComponent<AudioSource>();
+            var audio = new PlayerAudio(instance.GetComponent<AudioSource>(), audioConfig, motor, reloadAudio);
             player.Initialize(_input, motor, combat, playerConfig, _playerStateService.Health, audio, noiseEmitter);
             _damageableRegistry.Register(player, instance.GetComponentsInChildren<Collider>(true));
             DamageUtility.Configure(_damageableRegistry);

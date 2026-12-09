@@ -127,7 +127,6 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         {
             _visualFollow.AddRecoil();
             _onFired?.Invoke();
-            _firstPerson?.PlayShotSound(_currentWeapon.Type);
             if (_currentWeapon.Type == WeaponsType.WeaponType.StunGun)
                 return;
 

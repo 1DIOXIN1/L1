@@ -22,6 +22,10 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
         private readonly PlayerDataProvider _data;
         private readonly CoroutinesPerformer _coroutines;
 
+        private readonly AudioSource _craftAudio;
+        private static readonly int CraftState = Animator.StringToHash("Craft");
+        private bool _craftAudioStarted;
+        private float _lastCraftTime;
         private readonly WorkbenchCameraFocus _focus;
         private bool _closing;
         private bool _supplies;
@@ -31,6 +35,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             WorkbenchService shop, Player player, Camera camera, IInputService input, PlayerDataProvider data, CoroutinesPerformer coroutines)
         {
             _bench = bench;
+            _craftAudio = bench.Fabricator != null ? bench.Fabricator.GetComponent<AudioSource>() : null;
             _view = view;
             _hud = hud;
             _config = config;
@@ -60,6 +65,8 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
 
         public void Dispose()
         {
+            if (_craftAudio != null)
+                _craftAudio.Stop();
             _bench.OpenRequested -= Open;
 
             _view.TabSelected -= SelectTab;
@@ -73,6 +80,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
 
         public void Tick(float deltaTime)
         {
+            TickCraftAudio();
             if (_focus == null || _input.CurrentContext != InputContext.Workbench)
                 return;
 
@@ -83,6 +91,30 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
                 FinishClose();
             else
                 _view.SetInteractive(true);
+        }
+
+        private void TickCraftAudio()
+        {
+            if (_craftAudio == null || _craftAudio.clip == null || _bench.Fabricator == null)
+                return;
+            Animator animator = _bench.Fabricator;
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+            if (!animator.isActiveAndEnabled || state.shortNameHash != CraftState)
+            {
+                if (_craftAudioStarted)
+                    _craftAudio.Stop();
+                _craftAudioStarted = false;
+                return;
+            }
+            if (!_craftAudioStarted || state.normalizedTime + .001f < _lastCraftTime)
+            {
+                _craftAudio.Stop();
+                _craftAudio.pitch = Mathf.Clamp(animator.speed * state.speed * state.speedMultiplier, .01f, 3f);
+                _craftAudio.time = Mathf.Clamp(state.normalizedTime * _craftAudio.clip.length, 0f, _craftAudio.clip.length - .001f);
+                _craftAudio.Play();
+                _craftAudioStarted = true;
+            }
+            _lastCraftTime = state.normalizedTime;
         }
 
         private void Open()

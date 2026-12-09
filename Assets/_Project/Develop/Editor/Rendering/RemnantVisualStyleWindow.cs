@@ -22,34 +22,33 @@ namespace _Project.Develop.Editor.Rendering
                 EditorGUILayout.HelpBox("REMNANT style renderer feature is not installed.", MessageType.Info);
                 return;
             }
-            EditorGUILayout.LabelField("Основной стиль", EditorStyles.boldLabel);
-            bool active = EditorGUILayout.Toggle("Включён", feature.isActive);
-            if (active != feature.isActive)
-            {
-                Undo.RecordObject(feature, "Toggle REMNANT style");
-                feature.SetActive(active);
-                RemnantGraphicMaterialUtility.Apply(active);
-                Shader.SetGlobalVector("_RemnantGraphicSurface", active ? new Vector4(feature.settings.materialStyle,feature.settings.textureDetail,feature.settings.normalDetail,0.025f) : Vector4.zero);
-                renderer.SetDirty();
-                EditorUtility.SetDirty(feature);
-                var profile = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>(
-                    "Assets/_Project/Art/Rendering/GraphicStyle/Remnant_IndustrialColor.asset");
-                foreach (var volume in Object.FindObjectsOfType<UnityEngine.Rendering.Volume>(true))
-                {
-                    if (volume.sharedProfile != profile) continue;
-                    Undo.RecordObject(volume, "Toggle REMNANT color profile");
-                    volume.enabled = active;
-                    if (!Application.isPlaying) EditorSceneManager.MarkSceneDirty(volume.gameObject.scene);
-                }
-            }
+            EditorGUILayout.LabelField("Визуальный стиль", EditorStyles.boldLabel);
+            EditorGUI.BeginDisabledGroup(Application.isPlaying);
+            int selected = RemnantVisualStyleSwitcher.Selected;
+            int next = EditorGUILayout.Popup("Пресет", selected - 1, new[]{"Graphic / Lightmatter", "Painterly / Arcane"}) + 1;
+            if(next!=selected)RemnantVisualStyleSwitcher.Apply(next);
+            EditorGUI.EndDisabledGroup();
+            if(feature.settings.painterly)
+                EditorGUILayout.HelpBox("Живописные поверхности, цветные тени, мазки кисти и выборочные блики. Настройки этого пресета сохраняются отдельно от Graphic.", MessageType.None);
             var serialized = new SerializedObject(feature);
             serialized.Update();
             var settings = serialized.FindProperty("settings");
-            Draw(settings, "materialStyle", "Графичные материалы");
+            if(feature.settings.painterly)
+            {
+                Draw(settings,"brushStrength","Выраженность мазков");
+                Draw(settings,"brushScale","Масштаб кисти");
+                Draw(settings,"paintedHighlights","Живописные блики");
+                Draw(settings,"painterlyShadowLift","Яркость теней");
+                Draw(settings,"painterlyDesaturation","Приглушение цветов");
+            }
+            else Draw(settings, "materialStyle", "Графичные материалы");
             Draw(settings, "textureDetail", "Детализация текстур");
-            Draw(settings, "normalDetail", "Детализация рельефа");
-            Draw(settings, "shadowThreshold", "Порог тени");
-            Draw(settings, "keyThreshold", "Порог яркого света");
+            if(!feature.settings.painterly)
+            {
+                Draw(settings, "normalDetail", "Детализация рельефа");
+                Draw(settings, "shadowThreshold", "Порог тени");
+                Draw(settings, "keyThreshold", "Порог яркого света");
+            }
             Draw(settings, "strength", "Сила обработки кадра");
             Draw(settings, "tonalBands", "Тональные переходы");
             Draw(settings, "bandCount", "Количество градаций");
@@ -62,6 +61,7 @@ namespace _Project.Develop.Editor.Rendering
             Draw(settings, "livingShadows", "Локальные зоны включены");
             if (serialized.ApplyModifiedProperties())
             {
+                RemnantVisualStyleSwitcher.SaveCurrent();
                 renderer.SetDirty();
                 SceneView.RepaintAll();
             }
@@ -76,7 +76,7 @@ namespace _Project.Develop.Editor.Rendering
                 EditorSceneManager.MarkSceneDirty(go.scene);
             }
             if (GUILayout.Button("Выделить профиль цвета"))
-                Selection.activeObject = AssetDatabase.LoadMainAssetAtPath("Assets/_Project/Art/Rendering/GraphicStyle/Remnant_IndustrialColor.asset");
+                Selection.activeObject = RemnantVisualStyleSwitcher.ActivePreset?.colorProfile;
         }
         private static void Draw(SerializedProperty settings, string field, string label) =>
             EditorGUILayout.PropertyField(settings.FindPropertyRelative(field), new GUIContent(label));

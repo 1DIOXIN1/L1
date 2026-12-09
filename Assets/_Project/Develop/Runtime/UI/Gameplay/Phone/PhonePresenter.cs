@@ -13,6 +13,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Phone
         private readonly QuestsPresenter _questsPresenter;
 
         private bool _isOpen;
+        private PhoneModelView _model;
 
         public PhonePresenter(
             PhoneView view,
@@ -56,8 +57,13 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Phone
             _mapPresenter.Dispose();
             _questsPresenter.Dispose();
 
-            if (_isOpen)
-                Close();
+            if (_isOpen) Close();
+            if (_model != null)
+            {
+                _view.UnmountMenu();
+                _model.ResetPresentation();
+                Object.Destroy(_model.gameObject);
+            }
         }
 
         private void OnPhonePressed()
@@ -70,9 +76,22 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Phone
 
         private void Open()
         {
+            if (_model != null && _model.IsClosing) return;
+            if (_model == null)
+            {
+                var player = Object.FindObjectOfType<_Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerCharacter.PlayerCamera>();
+                var prefab = _view.ModelPrefab;
+                if (player != null && player.LookCamera != null && prefab != null)
+                {
+                    _model = Object.Instantiate(prefab, player.LookCamera.transform, false);
+                    _model.Bind(player, _view);
+                }
+            }
+
             _isOpen = true;
             _view.SetVisible(true);
             _input.SetContext(InputContext.Phone);
+            if (_model != null) _model.Open();
 
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
@@ -85,6 +104,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Phone
             _view.ShowTab(PhoneTab.None);
             _view.SetVisible(false);
             _input.SetContext(InputContext.Gameplay);
+            if (_model != null) _model.Close();
 
             Cursor.visible = false;
             Cursor.lockState = CursorLockMode.Locked;
