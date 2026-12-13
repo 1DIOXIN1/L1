@@ -4,53 +4,65 @@ using UnityEngine.UI;
 
 namespace _Project.Develop.Runtime.UI.MainMenu
 {
-    public sealed class TerminalMenuButton : MonoBehaviour, IPointerEnterHandler, ISelectHandler
+    [RequireComponent(typeof(Button))]
+    public sealed class TerminalMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
+        ISelectHandler, IDeselectHandler, IPointerDownHandler, IPointerUpHandler
     {
-        [SerializeField] private Text label;
-        [SerializeField] private Image highlight;
-        [SerializeField] private Image cursor;
-        [SerializeField] private bool selectedInitially;
-        private bool _focused;
-        private float _selectedAt;
+        [SerializeField] private RawImage hover;
+        private RawImage _normal;
+        private bool _pointer;
+        private bool _keyboard;
 
-        private void OnEnable() => SetFocused(selectedInitially);
-
-        private void Start()
+        private void OnEnable()
         {
-            if (selectedInitially && EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(gameObject);
+            _normal = GetComponent<RawImage>();
+            _normal.canvasRenderer.SetAlpha(1f);
+            hover.color = Color.white;
+            hover.canvasRenderer.SetAlpha(0f);
         }
 
-        public void OnPointerEnter(PointerEventData eventData)
+        private void OnDisable()
         {
-            if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(gameObject);
-            Focus();
+            _pointer = _keyboard = false;
+            hover.CrossFadeAlpha(0f, 0f, true);
+            _normal.CrossFadeAlpha(1f, 0f, true);
+            transform.localScale = Vector3.one;
         }
 
-        public void OnSelect(BaseEventData eventData) => Focus();
-
-        private void Focus()
+        public void OnPointerEnter(PointerEventData data)
         {
-            foreach (TerminalMenuButton button in transform.parent.GetComponentsInChildren<TerminalMenuButton>())
-                button.SetFocused(button == this);
+            _pointer = true;
+            if (EventSystem.current.currentSelectedGameObject != null)
+                EventSystem.current.SetSelectedGameObject(null);
+            Refresh();
         }
 
-        private void SetFocused(bool focused)
+        public void OnPointerExit(PointerEventData data)
         {
-            _focused = focused;
-            _selectedAt = Time.unscaledTime;
-            highlight.enabled = true;
-            highlight.color = focused ? new Color(0.57f, 0.96f, 0.66f) : new Color(0.57f, 0.96f, 0.66f, 0.001f);
-            cursor.enabled = focused;
-            label.color = focused ? new Color(0.025f, 0.095f, 0.045f) : new Color(0.55f, 0.94f, 0.65f);
+            _pointer = false;
+            Refresh();
         }
 
-        private void Update()
+        public void OnSelect(BaseEventData data)
         {
-            if (_focused)
-                cursor.enabled = (Time.unscaledTime - _selectedAt) % 1.1f < 0.72f;
+            _keyboard = !(data is PointerEventData);
+            Refresh();
         }
+
+        public void OnDeselect(BaseEventData data)
+        {
+            _keyboard = false;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            bool focused = _pointer || _keyboard;
+            _normal.CrossFadeAlpha(focused ? 0f : 1f, .16f, true);
+            hover.CrossFadeAlpha(focused ? 1f : 0f, .16f, true);
+        }
+
+        public void OnPointerDown(PointerEventData data) => transform.localScale = Vector3.one * .98f;
+        public void OnPointerUp(PointerEventData data) => transform.localScale = Vector3.one;
     }
 }
-

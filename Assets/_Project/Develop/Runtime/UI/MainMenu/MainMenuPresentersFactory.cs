@@ -1,3 +1,4 @@
+using _Project.Develop.Runtime.Meta.Features.Settings;
 using _Project.Develop.Runtime.Infrastructure.DI;
 using _Project.Develop.Runtime.UI.Progress;
 
@@ -17,6 +18,8 @@ namespace _Project.Develop.Runtime.UI.MainMenu
             ProjectPresentersFactory projectPresentersFactory = _container.Resolve<ProjectPresentersFactory>();
             MainMenuPopupService popupService = _container.Resolve<MainMenuPopupService>();
             MainMenuNavigationService navigationService = _container.Resolve<MainMenuNavigationService>();
+
+            mainMenuScreenView.GetComponent<MainMenuSettings>().Initialize(_container.Resolve<SettingsService>());
 
             return new MainMenuScreenPresenter(
                 mainMenuScreenView,
