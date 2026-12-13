@@ -59,6 +59,12 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             _weaponVisualFollow = weaponVisualFollow;
         }
 
+        public void AddStationImpulse(float intensity)
+        {
+            _shakeEuler += new Vector3(.38f, 0, -.22f) * Mathf.Clamp01(intensity);
+            _shakePosition += Vector3.down * (.018f * Mathf.Clamp01(intensity));
+        }
+
         public void AddFireShake()
         {
             float strength = IsAiming ? _config.CameraAimFireShakeMultiplier : 1f;

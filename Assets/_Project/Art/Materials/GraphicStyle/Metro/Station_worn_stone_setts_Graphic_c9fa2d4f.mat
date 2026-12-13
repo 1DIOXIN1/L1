@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Station_worn_stone_setts_Graphic_c9fa2d4f
-  m_Shader: {fileID: 4800000, guid: 92e9f1ae0236a344785f4bda4e715db1, type: 3}
+  m_Shader: {fileID: 4800000, guid: 13c12d02c4bdea94e93d8cf5ddad5e12, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -47,6 +47,14 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
         m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ForgeHeight:
+        m_Texture: {fileID: 2800000, guid: 070977d70f132934780fc4a741eb5617, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ForgePack:
+        m_Texture: {fileID: 2800000, guid: efec5266e25dcc24dbb39ad9c35706ac, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:

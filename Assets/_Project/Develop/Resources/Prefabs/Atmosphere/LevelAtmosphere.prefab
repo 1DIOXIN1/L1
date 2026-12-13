@@ -48,7 +48,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: a11e0001aabb00223344556677880074, type: 2}
   dustParticles: {fileID: 6976115700468075086}
-  volume: {fileID: 1000000004}
+  visualStyle: {fileID: -8284906801975203172, guid: 40e3c16f5965f7b479bea31795171188, type: 2}
+  forgePreset: {fileID: 11400000, guid: 16a4288d57736264f81be3862da5308c, type: 2}
 --- !u!114 &1000000004
 MonoBehaviour:
   m_ObjectHideFlags: 0

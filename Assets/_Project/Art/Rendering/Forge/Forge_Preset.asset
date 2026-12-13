@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69dd014a0be786e4283e731b6f1cf56c, type: 3}
+  m_Name: Forge_Preset
+  m_EditorClassIdentifier: 
+  displayName: Forge / Tactical
+  surfaceShader: {fileID: 4800000, guid: 13c12d02c4bdea94e93d8cf5ddad5e12, type: 3}
+  colorProfile: {fileID: 11400000, guid: c87b5e0a84520164db211b37121785c9, type: 2}
+  settings:
+    shader: {fileID: 4800000, guid: d43c26c80318cdc419b0c86e19bd2179, type: 3}
+    forgeSurface: {fileID: 4800000, guid: 13c12d02c4bdea94e93d8cf5ddad5e12, type: 3}
+    forgeFog: 0.24
+    forgeDepth: 0.72
+    forgeEdge: 0.58
+    forgeAdapt: 0.54
+    forgeWater: 0.8
+    forgeMotes: 0.55
+    forgeLens: 0.45
+    forgeMetal: 0.68
+    forgeTAA: 1
+    forgeQuality: 1
+    forgeReflections: 0.27
+    forgeShafts: 0.68
+    forgeWear: 0.36
+    forgeCloseDetail: 0.52
+    grainDetail: 0.42
+    grazingLight: 0.72
+    haze: 0.115
+    localContrast: 0.34
+    contactShade: 0.72
+    exposure: -0.08
+    strength: 1
+    tonalBands: 0.34
+    bandCount: 5
+    outlineStrength: 0.34
+    outlinePixels: 0.85
+    normalThreshold: 0.28
+    depthThreshold: 0.035
+    outlineFadeDistance: 32
+    showInSceneView: 1
+    livingShadows: 0
+    materialStyle: 1
+    textureDetail: 0.18
+    normalDetail: 0.16
+    shadowThreshold: 0.2
+    keyThreshold: 0.78
+    painterly: 0
+    painterlyShadowLift: 0.34
+    painterlyDesaturation: 0.39
+    brushTexture: {fileID: 0}
+    brushStrength: 0.65
+    brushScale: 0.65
+    paintedHighlights: 0.55

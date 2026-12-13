@@ -25,7 +25,7 @@ namespace _Project.Develop.Editor.Rendering
             EditorGUILayout.LabelField("Визуальный стиль", EditorStyles.boldLabel);
             EditorGUI.BeginDisabledGroup(Application.isPlaying);
             int selected = RemnantVisualStyleSwitcher.Selected;
-            int next = EditorGUILayout.Popup("Пресет", selected - 1, new[]{"Graphic / Lightmatter", "Painterly / Arcane"}) + 1;
+            int next = EditorGUILayout.Popup("Пресет", selected - 1, new[]{"Graphic / Lightmatter", "Painterly / Arcane", "Forge 2.0 / Tactical"}) + 1;
             if(next!=selected)RemnantVisualStyleSwitcher.Apply(next);
             EditorGUI.EndDisabledGroup();
             if(feature.settings.painterly)
@@ -33,6 +33,46 @@ namespace _Project.Develop.Editor.Rendering
             var serialized = new SerializedObject(feature);
             serialized.Update();
             var settings = serialized.FindProperty("settings");
+            if (feature.settings.forgeSurface != null)
+            {
+                Draw(settings, "forgeQuality", "Качество эффектов");
+                Draw(settings, "strength", "Сила обработки кадра");
+                Draw(settings, "exposure", "Экспозиция (EV)");
+                if (settings.FindPropertyRelative("forgeQuality").enumValueIndex == (int)RemnantGraphicStyleFeature.StyleSettings.ForgeQuality.MaxFPS)
+                    EditorGUILayout.HelpBox("Max FPS сохраняет PBR, запечённый свет, локальные отражения и FXAA. Полноэкранные эффекты Forge отключены.", MessageType.Info);
+                else
+                {
+                    Draw(settings, "haze", "Дымка вдали");
+                    Draw(settings, "localContrast", "Локальный контраст");
+
+                    Draw(settings, "forgeTAA", "TAA в игре");
+                    EditorGUILayout.HelpBox("Performance использует FXAA. Для TAA нужна одиночная камера без MSAA и динамического разрешения.", MessageType.None);
+                    Draw(settings, "forgeWater", "Лужи в NewMetro");
+                    Draw(settings, "forgeMotes", "Пыль в лучах");
+                    Draw(settings, "forgeLens", "Блики объектива");
+                    Draw(settings, "forgeMetal", "Шлифованный металл");
+                    EditorGUILayout.LabelField("Эффекты • 0 выключает эффект", EditorStyles.miniLabel);
+                    Draw(settings, "forgeShafts", "Лучи светильников");
+                    Draw(settings, "forgeFog", "Объёмный туман");
+                    Draw(settings, "forgeDepth", "Параллакс швов");
+                    Draw(settings, "forgeEdge", "Износ кромок");
+                    Draw(settings, "forgeAdapt", "Адаптация глаз (Game)");
+                    Draw(settings, "forgeReflections", "Отражения SSR");
+                    Draw(settings, "forgeWear", "Фактура материалов");
+                    Draw(settings, "forgeCloseDetail", "Детали вблизи");
+                    Draw(settings, "contactShade", "Контактные тени");
+                    Draw(settings, "grainDetail", "Микрофактура");
+                    Draw(settings, "grazingLight", "Блики под углом");
+                    Draw(settings, "showInSceneView", "Показывать в Scene");
+                }
+                if (serialized.ApplyModifiedProperties())
+                {
+                    RemnantVisualStyleSwitcher.SaveCurrent();
+                    renderer.SetDirty();
+                    SceneView.RepaintAll();
+                }
+                return;
+            }
             if(feature.settings.painterly)
             {
                 Draw(settings,"brushStrength","Выраженность мазков");

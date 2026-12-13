@@ -1,4 +1,5 @@
 using System;
+using _Project.Develop.Runtime.Rendering;
 using _Project.Develop.Runtime.Configs.Core.Gameplay.Atmosphere;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -12,6 +13,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Atmosphere
 
         [SerializeField] private LevelAtmosphereConfig config;
         [SerializeField] private ParticleSystem dustParticles;
+        [SerializeField] private RemnantGraphicStyleFeature visualStyle;
+        [SerializeField] private RemnantVisualStylePreset forgePreset;
 
         private Transform _dustFollow;
         private VolumeProfile _runtimeProfile;
@@ -74,6 +77,16 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Atmosphere
                 return;
 
             gameObject.layer = _postProcessingLayer;
+            Volume volume = gameObject.AddComponent<Volume>();
+            volume.isGlobal = true;
+            // Keep the shared asset outside the lifetime of the generated fallback.
+            if (visualStyle && visualStyle.isActive && visualStyle.settings.forgeSurface &&
+                forgePreset && forgePreset.colorProfile && gameObject.scene.name != "MainMenu")
+            {
+                volume.sharedProfile = forgePreset.colorProfile;
+                return;
+            }
+
             _runtimeProfile = ScriptableObject.CreateInstance<VolumeProfile>();
             _runtimeProfile.Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
 
@@ -96,8 +109,6 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Atmosphere
             bloom.intensity.Override(config.BloomIntensity);
             bloom.threshold.Override(config.BloomThreshold);
 
-            Volume volume = gameObject.AddComponent<Volume>();
-            volume.isGlobal = true;
             volume.sharedProfile = _runtimeProfile;
         }
 

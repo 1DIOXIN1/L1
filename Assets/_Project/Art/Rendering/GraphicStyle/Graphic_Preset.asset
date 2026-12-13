@@ -17,6 +17,18 @@ MonoBehaviour:
   colorProfile: {fileID: 11400000, guid: d09695152019eb540a47cf1b937b98b7, type: 2}
   settings:
     shader: {fileID: 4800000, guid: 170e695c4535abb4c8b2ae5f0aae39bf, type: 3}
+    forgeSurface: {fileID: 0}
+    forgeQuality: 1
+    forgeReflections: 0.38
+    forgeShafts: 0.48
+    forgeWear: 0.58
+    forgeCloseDetail: 0.65
+    grainDetail: 0.8
+    grazingLight: 1
+    haze: 0.46
+    localContrast: 0.45
+    contactShade: 0.55
+    exposure: 0
     strength: 1
     tonalBands: 0.12
     bandCount: 4

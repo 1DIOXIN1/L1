@@ -26,7 +26,9 @@ namespace _Project.Develop.Runtime.Rendering
         private void Awake()
         {
             if (style == null || !style.isActive) return;
-            Shader surfaceShader = style.settings.painterly ? painterlyShader : graphicShader;
+            Shader surfaceShader = style.settings.forgeSurface != null
+                ? style.settings.forgeSurface
+                : style.settings.painterly ? painterlyShader : graphicShader;
             if (surfaceShader == null) return;
 
             foreach (var renderer in GetComponentsInChildren<Renderer>(true))

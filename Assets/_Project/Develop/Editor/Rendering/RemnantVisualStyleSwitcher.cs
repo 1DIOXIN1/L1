@@ -15,12 +15,13 @@ namespace _Project.Develop.Editor.Rendering
         public static RemnantGraphicStyleFeature Feature => Renderer.rendererFeatures.OfType<RemnantGraphicStyleFeature>().FirstOrDefault();
         public static RemnantVisualStylePreset Preset(bool painterly) => AssetDatabase.LoadAssetAtPath<RemnantVisualStylePreset>(painterly?PainterlyPath:GraphicPath);
         public static RemnantVisualStylePreset ActivePreset => FindPreset(Selected);
-        public static int Selected => !Feature.isActive ? 0 : Feature.settings.painterly ? 2 : 1;
+        public static int Selected => !Feature.isActive ? 0 : Feature.settings.forgeSurface != null ? 3 : Feature.settings.painterly ? 2 : 1;
 
         private static RemnantVisualStylePreset FindPreset(int selection) => selection switch
         {
             1 => Preset(false),
             2 => Preset(true),
+            3 => AssetDatabase.LoadAssetAtPath<RemnantVisualStylePreset>("Assets/_Project/Art/Rendering/Forge/Forge_Preset.asset"),
             _ => null
         };
         public static void SaveCurrent()
