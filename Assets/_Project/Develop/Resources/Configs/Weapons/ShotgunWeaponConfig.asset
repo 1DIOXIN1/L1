@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 365feab23ea848399d667e9ee9b807d6, type: 3}
+  m_Name: ShotgunWeaponConfig
+  m_EditorClassIdentifier: 
+  <Type>k__BackingField: 3
+  <FireMode>k__BackingField: 3
+  <MagazineSize>k__BackingField: 6
+  <ReserveAmmo>k__BackingField: 36
+  <ReloadDuration>k__BackingField: 1.4
+  <Damage>k__BackingField: 12
+  <PelletsPerShot>k__BackingField: 7
+  <FireInterval>k__BackingField: 0.78
+  <ProjectileSpeed>k__BackingField: 100
+  <BulletLifeTime>k__BackingField: 0.8
+  <Range>k__BackingField: 29
+  <StunDuration>k__BackingField: 0
+  <HipSpreadDegrees>k__BackingField: 5.2
+  <MaxHipSpreadDegrees>k__BackingField: 7.5
+  <AimSpreadDegrees>k__BackingField: 3
+  <MaxAimSpreadDegrees>k__BackingField: 4.8
+  <SpreadPerShotDegrees>k__BackingField: 0.9
+  <SpreadRecoveryPerSecond>k__BackingField: 7.5
+  <SpreadRecoveryDelay>k__BackingField: 0.1
+  spreadClimbBias: 1
+  spreadSideRatio: 0.35
+  verticalKick: 4.1
+  lateralKick: 0.69
+  kickPeakTime: 0.077
+  aimedKick: 0.69
+  rearTravel: 0.018
+  movingPenalty: 0.69
+  noiseRadiusScale: 1.32
+  falloffStart: 0.22
+  endDamage: 0.33
+  impactImpulse: 5.25
+  opticDamage: 1.4
+  tracerSpeed: 116
+  tracerLength: 0.71
+  tracerWidth: 0.021
+  tracerTint: {r: 2.5, g: 1.17, b: 0.43, a: 0.83}
+  <IsAutomatic>k__BackingField: 0
+  <HudIconActive>k__BackingField: {fileID: 21300000, guid: d00e355cf5f14492b11a6fac5f476a2b, type: 3}
+  <ViewPrefab>k__BackingField: {fileID: 5939828893836475501, guid: f2394799d46c93c4d87630811ab77181, type: 3}
+  <ViewLocalPosition>k__BackingField: {x: 0, y: 0, z: 0}
+  <ViewLocalEulerAngles>k__BackingField: {x: 0, y: 0, z: 0}
+  <ViewLocalScale>k__BackingField: {x: 1, y: 1, z: 1}

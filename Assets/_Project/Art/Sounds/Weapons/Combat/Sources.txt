@@ -1,0 +1,68 @@
+REMNANT 404 / Combat audio
+
+Source recordings from Freesound. Sources verified as CC0 1.0 at acquisition.
+https://creativecommons.org/publicdomain/zero/1.0/
+Edited, trimmed, resampled, equalized and layered for gameplay. Original recordings are excluded.
+
+lensflare8642  /  145209  /  https://freesound.org/people/lensflare8642/sounds/145209/
+  SG_Report_01, SG_Report_02, SG_Report_03, SG_Seat_01, SG_Seat_02
+lolamadeus  /  179360  /  https://freesound.org/people/lolamadeus/sounds/179360/
+  Masonry
+utsuru  /  183453  /  https://freesound.org/people/utsuru/sounds/183453/
+  Wood
+elliott.klein  /  189630  /  https://freesound.org/people/elliott.klein/sounds/189630/
+  Arc_Contact, Arc_Discharge_01, Arc_Discharge_02, Lens
+GrayJoy  /  210102  /  https://freesound.org/people/GrayJoy/sounds/210102/
+  Breakup, Lens
+Sclolex  /  210878  /  https://freesound.org/people/Sclolex/sounds/210878/
+  Arc_Discharge_01, Arc_Discharge_02
+wadaltmon  /  263513  /  https://freesound.org/people/wadaltmon/sounds/263513/
+  AR_Reload, AR_Report_01, AR_Report_02, AR_Report_03, AR_Report_04, AR_Report_05, AR_Report_06, AR_Suppressed_01, AR_Suppressed_02, AR_Suppressed_03, SG_Report_01, SG_Report_02, SG_Report_03, SG_Seat_01, SG_Seat_02
+dslrguide  /  321481  /  https://freesound.org/people/dslrguide/sounds/321481/
+  Arc_Contact, Arc_Discharge_01, Arc_Discharge_02, Breakup, Guard_Report, Lens, Plate_01, Plate_02, Plate_03
+jackthemurray  /  393732  /  https://freesound.org/people/jackthemurray/sounds/393732/
+  AR_Reload, Gear_Shift
+jackthemurray  /  393734  /  https://freesound.org/people/jackthemurray/sounds/393734/
+  Gear_Shift, USP_Reload, USP_Report_01, USP_Report_02, USP_Report_03, USP_Suppressed_01, USP_Suppressed_02
+nioczkus  /  396331  /  https://freesound.org/people/nioczkus/sounds/396331/
+  USP_Reload
+LampEight  /  400653  /  https://freesound.org/people/LampEight/sounds/400653/
+  Wood
+The_Chemical_Workshop  /  403252  /  https://freesound.org/people/The_Chemical_Workshop/sounds/403252/
+  Arc_Contact, Arc_Discharge_01, Arc_Discharge_02, Breakup
+Keisser  /  416073  /  https://freesound.org/people/Keisser/sounds/416073/
+  Breakup, Lens, Plate_01, Plate_02, Plate_03
+michorvath  /  427592  /  https://freesound.org/people/michorvath/sounds/427592/
+  USP_Report_01, USP_Report_02, USP_Report_03, USP_Suppressed_01, USP_Suppressed_02
+michorvath  /  427596  /  https://freesound.org/people/michorvath/sounds/427596/
+  AR_Report_01, AR_Report_02, AR_Report_03, AR_Report_04, AR_Report_05, AR_Report_06, AR_Suppressed_01, AR_Suppressed_02, AR_Suppressed_03, Guard_Report, SG_Report_01, SG_Report_02, SG_Report_03
+moosegravy  /  431822  /  https://freesound.org/people/moosegravy/sounds/431822/
+  SG_Report_01, SG_Report_02, SG_Report_03
+moosegravy  /  431825  /  https://freesound.org/people/moosegravy/sounds/431825/
+  AR_Report_01, AR_Report_02, AR_Report_03, AR_Report_04, AR_Report_05, AR_Report_06, Guard_Report, SG_Report_01, SG_Report_02, SG_Report_03, USP_Report_01, USP_Report_02, USP_Report_03, USP_Suppressed_01, USP_Suppressed_02
+SuperPhat  /  432366  /  https://freesound.org/people/SuperPhat/sounds/432366/
+  AR_Report_01, AR_Report_02, AR_Report_03, AR_Report_04, AR_Report_05, AR_Report_06, AR_Suppressed_01, AR_Suppressed_02, AR_Suppressed_03
+kyles  /  452579  /  https://freesound.org/people/kyles/sounds/452579/
+  Breakup, Masonry
+Joao_Janz  /  493333  /  https://freesound.org/people/Joao_Janz/sounds/493333/
+  AR_Reload, SG_Lock, USP_Reload
+Joao_Janz  /  493501  /  https://freesound.org/people/Joao_Janz/sounds/493501/
+  AR_Reload, Gear_Shift, SG_Seat_01, SG_Seat_02, USP_Reload
+Joao_Janz  /  493505  /  https://freesound.org/people/Joao_Janz/sounds/493505/
+  AR_Reload, USP_Reload
+Kinoton  /  499690  /  https://freesound.org/people/Kinoton/sounds/499690/
+  Arc_Discharge_01, Arc_Discharge_02
+Bratish  /  500293  /  https://freesound.org/people/Bratish/sounds/500293/
+  SG_Seat_01, SG_Seat_02
+TampaJoey  /  588734  /  https://freesound.org/people/TampaJoey/sounds/588734/
+  AR_Reload
+NoonerBear  /  589844  /  https://freesound.org/people/NoonerBear/sounds/589844/
+  USP_Reload
+baconandbeans  /  609668  /  https://freesound.org/people/baconandbeans/sounds/609668/
+  USP_Reload
+serøutōnin--deprivəd  /  674742  /  https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/674742/
+  AR_Reload
+Elements-Library  /  683774  /  https://freesound.org/people/Elements-Library/sounds/683774/
+  Masonry, Plate_01, Plate_02, Plate_03, Wood
+TotallyPhilip  /  755495  /  https://freesound.org/people/TotallyPhilip/sounds/755495/
+  SG_Lock, SG_Report_01, SG_Report_02, SG_Report_03

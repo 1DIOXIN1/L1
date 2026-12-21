@@ -16,8 +16,9 @@ MonoBehaviour:
   <FireMode>k__BackingField: 1
   <MagazineSize>k__BackingField: 12
   <ReserveAmmo>k__BackingField: 96
-  <ReloadDuration>k__BackingField: 3
+  <ReloadDuration>k__BackingField: 2
   <Damage>k__BackingField: 10
+  <PelletsPerShot>k__BackingField: 1
   <FireInterval>k__BackingField: 0.35
   <ProjectileSpeed>k__BackingField: 100
   <BulletLifeTime>k__BackingField: 0.8
@@ -32,6 +33,21 @@ MonoBehaviour:
   <SpreadRecoveryDelay>k__BackingField: 0.15
   spreadClimbBias: 1
   spreadSideRatio: 0.35
+  verticalKick: 1.58
+  lateralKick: 0.33
+  kickPeakTime: 0.044
+  aimedKick: 0.58
+  rearTravel: 0.0105
+  movingPenalty: 0.32
+  noiseRadiusScale: 0.74
+  falloffStart: 0.38
+  endDamage: 0.62
+  impactImpulse: 1.25
+  opticDamage: 2
+  tracerSpeed: 148
+  tracerLength: 1.14
+  tracerWidth: 0.026
+  tracerTint: {r: 1.86, g: 1.78, b: 1.35, a: 0.86}
   <IsAutomatic>k__BackingField: 0
   <HudIconActive>k__BackingField: {fileID: 21300000, guid: be2ad34e4253cbe409e3e7d607c90e68, type: 3}
   <ViewPrefab>k__BackingField: {fileID: 7779035596426449466, guid: 436d84b39ebbb99449cf0c0ed23b24a5, type: 3}

@@ -1,3 +1,4 @@
+using _Project.Develop.Runtime.Configs.Meta.Characters.Player;
 using _Project.Develop.Runtime.Utilities.CoroutinesManagement;
 using _Project.Develop.Runtime.Meta.Features.Wallet;
 using _Project.Develop.Runtime.Configs.Meta.Weapon;
@@ -150,13 +151,14 @@ namespace _Project.Develop.Runtime.Gameplay.Infrastructure
             => new NoiseService(container.Resolve<EnemyAIService>());
 
         private static EnemyAttackBehaviorFactory CreateEnemyAttackBehaviorFactory(DIContainer container)
-            => new EnemyAttackBehaviorFactory(container.Resolve<HitImpactService>());
+            => new EnemyAttackBehaviorFactory(container.Resolve<HitImpactService>(), container.Resolve<BulletTracerService>());
 
         private static HitImpactService CreateHitImpactService(DIContainer container)
             => new HitImpactService(
                 container.Resolve<ConfigsProviderService>().GetConfig<HitImpactConfig>(),
                 container.Resolve<ResourcesAssetsLoader>(),
-                container.Resolve<DamageableRegistry>());
+                container.Resolve<DamageableRegistry>(),
+                container.Resolve<ConfigsProviderService>().GetConfig<PlayerAudioConfig>());
 
         private static BulletTracerService CreateBulletTracerService(DIContainer container)
             => new BulletTracerService(

@@ -26,6 +26,31 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Noise
             _config = config;
         }
 
+        private Weapon.IWeapon _equipped;
+
+        public void SetWeapon(Weapon.IWeapon weapon)
+        {
+            if (_equipped != null) _equipped.Fired -= OnFired;
+            _equipped = weapon;
+            if (_equipped != null) _equipped.Fired += OnFired;
+        }
+
+        private void OnFired()
+        {
+            if (_equipped.Type == Weapon.WeaponsType.WeaponType.StunGun) return;
+            Vector3 at = _transform.position;
+            var gun = _equipped as Weapon.Weapon;
+            float radius = _config.ShotHearingRadius * (gun?.Config.noiseRadiusScale ?? 1f);
+            float suspicion = _config.ShotSuspicion;
+            if (gun != null && gun.Suppressed)
+            {
+                radius *= .36f;
+                suspicion *= .57f;
+            }
+            if (radius > 0f)
+                _noiseService.Emit(at, radius, new NoiseStimulus(at, suspicion, NoiseStimulusType.Gunshot));
+        }
+
         public void Tick(float deltaTime)
         {
             _emitCooldown -= deltaTime;
@@ -33,7 +58,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Noise
             if (_emitCooldown > 0f)
                 return;
 
-            if (_motor.IsMovingHorizontally == false)
+            if (!_motor.IsGrounded || _motor.PlanarSpeed < .1f)
                 return;
 
             float radius;

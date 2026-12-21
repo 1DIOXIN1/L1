@@ -23,10 +23,90 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         [SerializeField] private ShockerStunEffect shockerStunVfx;
         [SerializeField] private ShockerStunEffect.SurfacePoint[] shockerStunPoints;
 
+        // Bone-mounted hit zones are independent of navigation and scene collision.
+        [Serializable]
+        private struct ShotVolume
+        {
+            public Transform bone;
+            public Vector3 center;
+            public Quaternion orientation;
+            public Vector3 halfSize;
+            public bool round;
+            public bool sensor;
+        }
+
+        [SerializeField] private ShotVolume[] shotVolumes;
+        internal bool HasShotVolumes => shotVolumes != null && shotVolumes.Length > 0;
+        internal Collider ShotCollider => _damageCollider;
+
+        internal bool TraceBody(Ray ray, ref float nearest, out Vector3 normal, out bool sensor)
+        {
+            normal = Vector3.zero;
+            sensor = false;
+            if (!HasShotVolumes || !_damageCollider || !_damageCollider.enabled || IsDead || !isActiveAndEnabled)
+                return false;
+
+            Vector3 center = _damageCollider.bounds.center;
+            float along = Mathf.Clamp(Vector3.Dot(center - ray.origin, ray.direction), 0f, nearest);
+            float scale = Mathf.Abs(transform.lossyScale.x);
+            if ((center - ray.GetPoint(along)).sqrMagnitude > 9f * scale * scale) return false;
+
+            bool found = false;
+            foreach (var part in shotVolumes)
+            {
+                if (!part.bone || !part.bone.gameObject.activeInHierarchy) continue;
+                Quaternion rotation = part.bone.rotation * part.orientation;
+                Quaternion inv = Quaternion.Inverse(rotation);
+                Vector3 p = inv * (ray.origin - part.bone.TransformPoint(part.center));
+                Vector3 d = inv * ray.direction;
+                Vector3 r = part.halfSize * scale;
+                if (r.x <= 0f || r.y <= 0f || r.z <= 0f) continue;
+                Vector3 n;
+                float t;
+                if (part.round)
+                {
+                    Vector3 invR = new Vector3(1f / r.x, 1f / r.y, 1f / r.z);
+                    Vector3 a = Vector3.Scale(p, invR), b = Vector3.Scale(d, invR);
+                    float b2 = b.sqrMagnitude, ab = Vector3.Dot(a, b);
+                    float det = ab * ab - b2 * (a.sqrMagnitude - 1f);
+                    if (det < 0f) continue;
+                    t = (-ab - Mathf.Sqrt(det)) / b2;
+                    if (t <= 0f || t >= nearest) continue;
+                    n = Vector3.Scale(a + b * t, invR).normalized;
+                }
+                else
+                {
+                    if (!new Bounds(Vector3.zero, 2f * r).IntersectRay(new Ray(p, d), out t)
+                        || t <= 0f || t >= nearest) continue;
+                    Vector3 contact = p + d * t;
+                    float x = Mathf.Abs(contact.x / r.x), y = Mathf.Abs(contact.y / r.y), z = Mathf.Abs(contact.z / r.z);
+                    n = x > y && x > z ? Vector3.right * Mathf.Sign(contact.x)
+                        : y > z ? Vector3.up * Mathf.Sign(contact.y) : Vector3.forward * Mathf.Sign(contact.z);
+                }
+                nearest = t;
+                normal = rotation * n;
+                sensor = part.sensor;
+                found = true;
+            }
+            return found;
+        }
+
+        internal void ReactToShot(Vector3 point, Vector3 direction, float energy, bool sensor)
+        {
+            if (IsDead || !_isInitialized || _isGameplaySuspended) return;
+            _presence?.Impulse(point, direction, energy, sensor);
+            if (sensor) SetDamageLight(1.2f);
+        }
+
         private ShockerStunEffect _shockerStunInstance;
+
+        [Header("Robot motion")]
+        [SerializeField, Range(0, 1.5f)] private float motionWeight = 1f;
+        private EnemyPresence _presence;
 
         private EnemyContext _context;
         private EnemyAnimatorPresenter _animatorPresenter;
+        protected BulletTracerService Tracers => _attackBehaviorFactory?.Tracers;
         private EnemyAttackBehaviorFactory _attackBehaviorFactory;
         private IEnemyAttackBehavior[] _attackBehaviors = Array.Empty<IEnemyAttackBehavior>();
         private IEnemyAttackBehavior _activeAttackBehavior;
@@ -89,9 +169,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             RegisterStates(StateMachine);
             StateMachine.Initialize(_context, EnemyStateId.Patrol);
 
+            _presence = new EnemyPresence(this, Type, _attackBehaviorFactory.Impacts);
             InitializeHealth(preset);
             aiService.Register(this);
             _isInitialized = true;
+            SetDamageLight(0);
         }
 
         protected virtual IEnemyAttackPresentation CreatePresentation()
@@ -220,7 +302,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             Vector3 direction = _context.Player.position - transform.position;
             direction.y = 0f;
 
-            if (direction.sqrMagnitude > _context.Preset.ViewRadius * _context.Preset.ViewRadius)
+            if (!(this is TeacherEnemy && _context.Awareness.IsAlerted) &&
+                direction.sqrMagnitude > _context.Preset.ViewRadius * _context.Preset.ViewRadius)
                 return false;
 
             float halfAngle = _context.Preset.ViewAngle * 0.5f;
@@ -363,6 +446,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
         public void RotateTowards(Vector3 direction, float deltaTime)
         {
+            if (this is ChefEnemy chef && chef.HasDrivePath) return;
             direction.y = 0f;
 
             if (direction.sqrMagnitude < 0.01f)
@@ -400,7 +484,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         public bool HasLineOfSightToPlayer()
         {
             Vector3 origin = GetAttackOrigin();
-            Vector3 target = _context.Player.position;
+            Vector3 target = this is TeacherEnemy teacher ? teacher.AimPoint : _context.Player.position;
             Vector3 toTarget = target - origin;
             float distance = toTarget.magnitude;
 
@@ -445,6 +529,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_isInitialized == false || IsDead || _suppressCombatReaction)
                 return;
 
+            SetDamageLight(1f);
             _animatorPresenter.PlayHit();
 
             Vector3 sourcePosition = _context.Player != null
@@ -462,7 +547,12 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_isDeathSequenceRunning)
                 return;
 
+            _presence?.Restore();
             _isDeathSequenceRunning = true;
+            SetDamageLight(-1f);
+            if (_isInitialized && deathSmokeOrigin && Context.Player &&
+                (Context.Player.position - transform.position).sqrMagnitude <= damageFxDistance * damageFxDistance)
+                _attackBehaviorFactory.Impacts?.PlayFault(deathSmokeOrigin.position, _damageCollider);
             if (_shockerStunInstance != null)
                 _shockerStunInstance.StopImmediate();
             StartCoroutine(DeathSequence());
@@ -557,16 +647,152 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             _activeAttackBehavior = _attackBehaviors[0];
         }
 
+        [Header("Damage feedback")]
+        [SerializeField, Min(0)] private float damageFxDistance = 32f;
+        [SerializeField, Range(0, 2)] private float damageFlash = .65f;
+        private float _nextFault, _nextSmoke, _flashUntil;
+        private MaterialPropertyBlock _damageBlock;
+        private static readonly int Glow = Shader.PropertyToID("_EmissionColor");
+        private static readonly int Tint = Shader.PropertyToID("_BaseColor");
+
+        internal void MarkAttackSurface(float reach, bool scorch)
+        {
+            Vector3 start = GetAttackOrigin();
+            Vector3 direction = GetDirectionToPlayer();
+            if (!scorch)
+            {
+                start += transform.forward * Mathf.Min(.7f, reach * .5f);
+                direction = Vector3.down;
+            }
+            _attackBehaviorFactory.Impacts?.MarkSurface(start, direction, reach, scorch);
+        }
+
+        private void UpdateDamageFeedback()
+        {
+            float now = Time.time;
+            if (_flashUntil == 0 && CurrentHealth > MaxHealth * .7f) return;
+            if (_flashUntil > 0 && now >= _flashUntil) SetDamageLight(0);
+            if (!Context.Player || CurrentHealth > MaxHealth * .7f || now < Mathf.Min(_nextFault, _nextSmoke))
+                return;
+            if ((Context.Player.position - transform.position).sqrMagnitude > damageFxDistance * damageFxDistance)
+            {
+                _nextFault = _nextSmoke = now + .6f;
+                return;
+            }
+            float hp = (float)CurrentHealth / MaxHealth;
+            bool critical = hp <= .15f;
+            Vector3 point = deathSmokeOrigin ? deathSmokeOrigin.position : _damageCollider.bounds.center;
+            if (now >= _nextFault)
+            {
+                _nextFault = now + UnityEngine.Random.Range(.7f, 1.4f) * (critical ? .45f : hp <= .4f ? 1.3f : 3.2f);
+                _attackBehaviorFactory.Impacts?.PlayFault(point, _damageCollider);
+                SetDamageLight(critical ? .8f : .32f);
+            }
+            if (now >= _nextSmoke)
+            {
+                _nextSmoke = now + (critical ? .14f : .36f);
+                if (hp <= .4f)
+                    _attackBehaviorFactory.Impacts?.PlaySmoke(Context.Config.DeathSmokePrefab, point, critical);
+            }
+        }
+
+        private Material[][] _faultSlots;
+        private float _eyeIntensity = .55f;
+
+        private static bool IsEyeMaterial(Material material)
+        {
+            string n = material.name;
+            return n.StartsWith("Drone_Light", StringComparison.Ordinal) ||
+                   n.StartsWith("Chef_RedEye", StringComparison.Ordinal) ||
+                   n.StartsWith("Teacher_Emission", StringComparison.Ordinal) ||
+                   n.StartsWith("Saw_RedEye", StringComparison.Ordinal);
+        }
+
+        private Color EyeSignal(float boost = 0f)
+        {
+            float strength = _eyeIntensity + boost;
+            return new Color(strength, .015f * strength, .004f * strength, 1f);
+        }
+
+        private bool UpdateEyeIntensity(float dt)
+        {
+            var phase = Context.Awareness.Phase;
+            float strength = phase == DetectionPhase.Alerted ? 3.6f :
+                phase == DetectionPhase.Suspicious ? 1.55f : phase == DetectionPhase.Lost ? .95f : .55f;
+            float next = Mathf.MoveTowards(_eyeIntensity, strength, dt * (strength > _eyeIntensity ? 10f : 4.5f));
+            if (Mathf.Approximately(_eyeIntensity, next)) return false;
+            _eyeIntensity = next;
+            return true;
+        }
+        private void SetDamageLight(float amount)
+        {
+            if (deathFadeRenderers == null || (damageFlash <= 0f && amount > 0)) return;
+            _flashUntil = amount > 0 ? Time.time + .062f : 0f;
+            _damageBlock ??= new MaterialPropertyBlock();
+            _faultSlots ??= new Material[deathFadeRenderers.Length][];
+            for (int r = 0; r < deathFadeRenderers.Length; r++)
+            {
+                Renderer part = deathFadeRenderers[r];
+                if (!part || part is ParticleSystemRenderer) continue;
+                Material[] slots = _faultSlots[r] ??= part.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    Material mat = slots[i];
+                    if (!mat) continue;
+                    bool eye = IsEyeMaterial(mat) && mat.HasProperty(Glow) && mat.IsKeywordEnabled("_EMISSION");
+                    if (amount == 0)
+                    {
+                        if (eye)
+                        {
+                            _damageBlock.Clear();
+                            _damageBlock.SetColor(Glow, EyeSignal());
+                            part.SetPropertyBlock(_damageBlock, i);
+                        }
+                        else part.SetPropertyBlock(null, i);
+                        continue;
+                    }
+                    _damageBlock.Clear();
+                    // Preserve panel contrast under a point light. Let the sensor and impact sparks carry the highlight.
+                    Color warm = new Color(1f, .25f, .05f, 0f) * (amount * damageFlash * .30f);
+                    if (mat.HasProperty(Glow))
+                        _damageBlock.SetColor(Glow, amount < 0 ? Color.black :
+                            eye ? EyeSignal(amount * damageFlash * 2.25f) : mat.GetColor(Glow) + warm);
+                    if (amount > 0 && !eye && mat.HasProperty(Tint))
+                        _damageBlock.SetColor(Tint, mat.GetColor(Tint) + warm);
+                    part.SetPropertyBlock(_damageBlock, i);
+                }
+            }
+        }
+
+        protected virtual void LateUpdate()
+        {
+            if (_isInitialized && !IsDead && !IsGameplaySuspended)
+                _presence.Pose(motionWeight);
+        }
+
         private void Update()
         {
             if (_isInitialized == false || IsDead)
                 return;
 
+            _presence.Restore();
             UpdateStun();
+            if (!_isGameplaySuspended) UpdateDamageFeedback();
+            else if (_flashUntil > 0f && Time.time >= _flashUntil) SetDamageLight(0);
+
+            var chef = this as ChefEnemy;
+            chef?.RestoreDriveRequest();
+            if (!IsGameplaySuspended)
+            {
+                StateMachine.Tick(Time.deltaTime);
+                chef?.AlignTracksToPath(Time.deltaTime);
+            }
 
             if (!IsGameplaySuspended)
-                StateMachine.Tick(Time.deltaTime);
-
+            {
+                _presence.UpdatePhase();
+                if (UpdateEyeIntensity(Time.deltaTime) && _flashUntil == 0) SetDamageLight(0);
+            }
             _animatorPresenter.Tick(_context);
         }
 

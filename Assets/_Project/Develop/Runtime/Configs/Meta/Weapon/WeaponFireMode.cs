@@ -4,6 +4,7 @@ namespace _Project.Develop.Runtime.Configs.Meta.Weapon
     {
         Projectile,
         Hitscan,
-        Stun
+        Stun,
+        Pellets
     }
 }

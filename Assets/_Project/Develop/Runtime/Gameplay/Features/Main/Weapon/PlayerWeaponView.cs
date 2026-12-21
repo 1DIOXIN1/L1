@@ -53,6 +53,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
         public void Show(IWeapon weapon)
         {
+            _muzzleVfx.ResetShot();
+            _rifleFlash.Stop();
+            _pistolFlash.Stop();
             _muzzleVfx.transform.SetParent(_socket, true);
             UnsubscribeWeapon();
             ClearView();
@@ -85,6 +88,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
         public void Clear()
         {
+            _muzzleVfx.ResetShot();
+            _rifleFlash.Stop();
+            _pistolFlash.Stop();
             _muzzleVfx.transform.SetParent(_socket, true);
             UnsubscribeWeapon();
             ClearView();
@@ -127,17 +133,16 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         {
             _visualFollow.AddRecoil();
             _onFired?.Invoke();
-            if (_currentWeapon.Type == WeaponsType.WeaponType.StunGun)
-                return;
-
-            if (_firstPerson != null)
+            var type = _currentWeapon.Type;
+            bool suppressed = _currentWeapon is Weapon gun && gun.Suppressed;
+            if (_firstPerson != null && type != WeaponsType.WeaponType.StunGun)
                 _firstPerson.Fire();
 
             Transform muzzle = _firstPerson != null ? _firstPerson.GetMuzzleForShot() : null;
             Transform fx = _muzzleVfx.transform;
-            Transform effectParent = _currentWeapon.Type == WeaponsType.WeaponType.Usp && muzzle != null ? muzzle : _socket;
-            fx.SetParent(effectParent, false);
-            fx.position = muzzle != null ? muzzle.position : _socket.position;
+            Transform effectParent = muzzle ? muzzle : _socket;
+            if (fx.parent != effectParent) fx.SetParent(effectParent, false);
+            fx.localPosition = Vector3.zero;
             fx.rotation = _viewCamera != null ? _viewCamera.rotation : _socket.rotation;
             Vector3 inheritedScale = effectParent.lossyScale;
             fx.localScale = new Vector3(
@@ -145,11 +150,15 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
                 1f / Mathf.Max(Mathf.Abs(inheritedScale.y), 0.0001f),
                 1f / Mathf.Max(Mathf.Abs(inheritedScale.z), 0.0001f));
 
-            var flash = _currentWeapon.Type == WeaponsType.WeaponType.Usp ? _pistolFlash : _rifleFlash;
+            _muzzleVfx.Shoot(type, suppressed, _firstPerson ? _firstPerson.CasePort : null, _viewCamera);
+            if (type == WeaponsType.WeaponType.StunGun || suppressed) return;
+
+            bool pistol = type == WeaponsType.WeaponType.Usp;
+            var flash = pistol ? _pistolFlash : _rifleFlash;
+            float size = type == WeaponsType.WeaponType.Shotgun ? 1.17f : pistol ? .76f : .85f;
+            flash.transform.localScale = Vector3.one * (size * UnityEngine.Random.Range(.87f, 1.11f));
             flash.transform.localRotation = Quaternion.AngleAxis(UnityEngine.Random.Range(0f, 360f), Vector3.forward);
             flash.Play();
-            PlayParticle(_muzzleVfx.MuzzleSmoke);
-            PlayParticle(_muzzleVfx.CasingEject);
         }
 
         private void UnsubscribeWeapon()
@@ -174,12 +183,6 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             _currentView.SetActive(false);
             Object.Destroy(_currentView);
             _currentView = null;
-        }
-
-        private static void PlayParticle(ParticleSystem particles)
-        {
-            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            particles.Play(true);
         }
     }
 }

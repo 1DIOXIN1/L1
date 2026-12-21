@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <Footstep>k__BackingField: {fileID: 8300000, guid: 2299f8bc287631943a47b8cbca866ed6, type: 3}
   <Slide>k__BackingField: {fileID: 8300000, guid: 952fd69f610641df81090762af981319, type: 3}
-  <Shot>k__BackingField: {fileID: 8300000, guid: 24f545c294a048c5a3c9f396ab128366, type: 3}
-  <Zap>k__BackingField: {fileID: 8300000, guid: f991de3abcdbd12439bd2e799b38a949, type: 3}
+  <Shot>k__BackingField: {fileID: 8300000, guid: a36edb1125f633e4f950fdf1fc0062d4, type: 3}
+  <Zap>k__BackingField: {fileID: 8300000, guid: 161ede9b4b470ed42bcc42122edc3d79, type: 3}
   <Footsteps>k__BackingField:
   - {fileID: 8300000, guid: 2299f8bc287631943a47b8cbca866ed6, type: 3}
   - {fileID: 8300000, guid: ba69f99c563560e4ca0e9aa1291f2ad7, type: 3}
@@ -24,17 +24,50 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 9ffd63a2e7b9b0245bbeaeb70c4e9413, type: 3}
   - {fileID: 8300000, guid: 5d7bf93d0e063d840b15ba7ba672fb6d, type: 3}
   <RifleShots>k__BackingField:
-  - {fileID: 8300000, guid: 941c73416ef59a847b7675132f030751, type: 3}
-  - {fileID: 8300000, guid: f418bfafbef999144bc44582bb90b798, type: 3}
-  - {fileID: 8300000, guid: 3cae789e6528e4548b4d141e4e567915, type: 3}
-  - {fileID: 8300000, guid: a66c38b7909610648bd4a9955427288a, type: 3}
-  - {fileID: 8300000, guid: a015d61ef0b40c742a466f9bbbab4630, type: 3}
-  - {fileID: 8300000, guid: d7290cf86cc06224399e33d51a8fb5a7, type: 3}
-  - {fileID: 8300000, guid: 48c462a0a02aa784795e9456c64170e5, type: 3}
-  - {fileID: 8300000, guid: fc4161e0eee8b8841952ed58e22a5326, type: 3}
-  <PistolShot>k__BackingField: {fileID: 8300000, guid: 53d7151c9e5619844a9e4fb7b9395190, type: 3}
-  <RifleReload>k__BackingField: {fileID: 8300000, guid: 8d2d5d782c3b9d148bb5419cd88512cb, type: 3}
-  <PistolReload>k__BackingField: {fileID: 8300000, guid: 278428da8a95d8649936d0151e4f774e, type: 3}
+  - {fileID: 8300000, guid: ef9037cbfa6c18e4fa19682c7737aaff, type: 3}
+  - {fileID: 8300000, guid: 582da5a0b9289b546869588aa51d3a32, type: 3}
+  - {fileID: 8300000, guid: 8d5e5690765705f418e32976753640e5, type: 3}
+  - {fileID: 8300000, guid: c6fddae83125b7d48ac2882c39c6a4a0, type: 3}
+  - {fileID: 8300000, guid: 28d8f9d8e47f75049a49397198c329b7, type: 3}
+  - {fileID: 8300000, guid: 7d5f376df326c8b46810d04cbb76664a, type: 3}
+  <PistolShot>k__BackingField: {fileID: 8300000, guid: fec44cc7533e234468b71509cac41001, type: 3}
+  <RifleReload>k__BackingField: {fileID: 8300000, guid: 861640364ed5a704197d53954f8186fb, type: 3}
+  <PistolReload>k__BackingField: {fileID: 8300000, guid: 89e044af51c0dc04b98d2cd2c36ce5b7, type: 3}
+  suppressedRifle:
+  - {fileID: 8300000, guid: 3a3f35679ebfe5443923c297699722da, type: 3}
+  - {fileID: 8300000, guid: 676a5c51d35da0a43a066b1058b919be, type: 3}
+  - {fileID: 8300000, guid: 37500fd9d7867b146895f60bf2506920, type: 3}
+  suppressedPistol:
+  - {fileID: 8300000, guid: 042c5aee86cee3b4ba5222325d38c11a, type: 3}
+  - {fileID: 8300000, guid: 53d9c3497588b36448ba0ee6aca2df0d, type: 3}
+  pistolShots:
+  - {fileID: 8300000, guid: fec44cc7533e234468b71509cac41001, type: 3}
+  - {fileID: 8300000, guid: e95842a0c744e2649af694fca6fda608, type: 3}
+  - {fileID: 8300000, guid: f506cf67814fd2842afbeab3131c4c73, type: 3}
+  shotgunShots:
+  - {fileID: 8300000, guid: a36edb1125f633e4f950fdf1fc0062d4, type: 3}
+  - {fileID: 8300000, guid: 68aac50c2d7bcba4687635054d3205e0, type: 3}
+  - {fileID: 8300000, guid: 3aaff710da2d2d346924258c22e896b0, type: 3}
+  discharges:
+  - {fileID: 8300000, guid: 161ede9b4b470ed42bcc42122edc3d79, type: 3}
+  - {fileID: 8300000, guid: 93ef621b08e80074084fb57a5c5d1966, type: 3}
+  shellInserts:
+  - {fileID: 8300000, guid: 2aa5d812eed05ca47ae8a895c70a782a, type: 3}
+  - {fileID: 8300000, guid: d84a25440fb33ae4292ebcca60d8e084, type: 3}
+  shellLock: {fileID: 8300000, guid: 45e19f8831d66144da2434774fff0797, type: 3}
+  draw: {fileID: 8300000, guid: 3e4f105d5d7130c47ad437b1e0d0aee4, type: 3}
+  metalHits:
+  - {fileID: 8300000, guid: 0488e70ebc4c8274e932a311154688db, type: 3}
+  - {fileID: 8300000, guid: fa8bc25a133022c47be4df53fc2264c4, type: 3}
+  - {fileID: 8300000, guid: 939f4d84b600c3b44b177193cec4eb5f, type: 3}
+  sensorHit: {fileID: 8300000, guid: ce23e77dd8393bc47b60d3ac418bf87c, type: 3}
+  destroyed: {fileID: 8300000, guid: 6d950baccac395047b184fe730dde44a, type: 3}
+  stoneHit: {fileID: 8300000, guid: 5141a9eab9420e44f84082a82ba5f355, type: 3}
+  woodHit: {fileID: 8300000, guid: fd8cec7ea28d6a747a755dfc220e6771, type: 3}
+  arcHit: {fileID: 8300000, guid: cc2965a711cdd934b88544aca486d122, type: 3}
+  guardShot: {fileID: 8300000, guid: f32cda35e309aa14c860f56e386e4688, type: 3}
+  impactVolume: 0.49
+  guardVolume: 0.43
   <Jump>k__BackingField:
   - {fileID: 8300000, guid: 617c06ab32d133d4498d75cb9e2e51cb, type: 3}
   - {fileID: 8300000, guid: 44d1eea4cf32bb14998206d980709347, type: 3}
@@ -53,14 +86,14 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 511077fd40f926446a78dbaf3f2eacb7, type: 3}
   - {fileID: 8300000, guid: f766c22604aa66647a94d53cdbb09f85, type: 3}
   - {fileID: 8300000, guid: 1ed847608fe2649419c1b0e9516fc0f2, type: 3}
-  <RifleVolume>k__BackingField: 0.7
-  <PistolVolume>k__BackingField: 0.7
-  <ZapVolume>k__BackingField: 0.5
-  <ReloadVolume>k__BackingField: 0.65
+  <RifleVolume>k__BackingField: 0.53
+  <PistolVolume>k__BackingField: 0.61
+  <ZapVolume>k__BackingField: 0.68
+  <ReloadVolume>k__BackingField: 0.57
   <JumpVolume>k__BackingField: 0.85
   <LandingVolume>k__BackingField: 0.8
   <StepDistance>k__BackingField: 1.9
   <StepVolume>k__BackingField: 0.85
   <CrouchVolume>k__BackingField: 0.3825
   <SlideVolume>k__BackingField: 0.55
-  <ShotVolume>k__BackingField: 0.65
+  <ShotVolume>k__BackingField: 0.79

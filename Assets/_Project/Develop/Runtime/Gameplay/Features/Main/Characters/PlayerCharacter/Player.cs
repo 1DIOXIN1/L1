@@ -104,14 +104,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
             float deltaTime = Time.deltaTime;
 
-            _motor.SetSprintHeld(_input.IsSprintHeld);
+            _motor.SetSprintHeld(_input.IsSprintHeld && !_input.IsAimHeld);
             _motor.Tick(deltaTime);
             _noiseEmitter?.Tick(deltaTime);
 
             if (!IsDead)
                 _audio.Tick(deltaTime);
 
-            _combat.Tick(deltaTime, _input.IsShootHeld);
+            _combat.Tick(deltaTime, !IsDead && !IsSprinting && _input.IsShootHeld);
         }
 
         private void OnDestroy()
@@ -134,6 +134,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         {
             _weaponView?.Show(weapon);
             _audio.SetWeapon(weapon);
+            _noiseEmitter?.SetWeapon(weapon);
         }
 
         private void ClearWeaponView()
@@ -145,6 +146,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             }
 
             _audio?.SetWeapon(null);
+            _noiseEmitter?.SetWeapon(null);
             _weaponView?.Clear();
             _weaponView = null;
         }
@@ -170,7 +172,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             if (_controlMode == PlayerControlMode.Locked)
                 return;
 
-            _combat.OnShootPressed();
+            if (!IsDead && !IsSprinting) _combat.OnShootPressed();
         }
 
         private void OnToggleStunGun()

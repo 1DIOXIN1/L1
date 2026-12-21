@@ -6,9 +6,40 @@ using UnityEngine;
 namespace _Project.Develop.Runtime.Configs.Meta.Weapon
 {
     [Flags]
-    public enum WeaponAttachments { None = 0, Magazine = 1, Suppressor = 2 }
+    public enum WeaponAttachments { None = 0, Magazine = 1, Suppressor = 2, Sight = 4, Grip = 8, Stock = 16 }
 
     public enum SupplyType { Medkit, EmpGrenade, EnergyDrink }
+
+    [Serializable]
+    public sealed class WorkbenchAttachment
+    {
+        public WeaponAttachments slot;
+        public string title;
+        [Min(1)] public int price;
+        [Min(0)] public int extraRounds;
+        [Range(.1f, 1f)] public float spreadScale = 1f;
+        [Range(.1f, 1f)] public float aimSpreadScale = 1f;
+        [Range(.1f, 1f)] public float spreadKickScale = 1f;
+
+        [Header("Handling multipliers")]
+        [Range(.25f, 1.5f)] public float verticalRecoil = 1f;
+        [Range(.25f, 1.5f)] public float lateralRecoil = 1f;
+        [Range(.5f, 1.5f)] public float recoveryTime = 1f;
+
+        public string Effect
+        {
+            get
+            {
+                if (slot == WeaponAttachments.Suppressor) return "Тише выстрел · меньше разброс";
+                if (slot == WeaponAttachments.Grip) return $"Увод вбок −{1f - lateralRecoil:0%}";
+                if (slot == WeaponAttachments.Stock) return $"Отдача −{1f - verticalRecoil:0%}";
+                if (extraRounds > 0) return $"Ёмкость +{extraRounds}";
+                if (aimSpreadScale < .999f) return $"Разброс в прицеле −{1f - aimSpreadScale:0%}";
+                if (spreadKickScale < .999f) return $"Рост разброса −{1f - spreadKickScale:0%}";
+                return $"Разброс −{1f - spreadScale:0%}";
+            }
+        }
+    }
 
     [Serializable]
     public sealed class WorkbenchWeapon
@@ -18,20 +49,63 @@ namespace _Project.Develop.Runtime.Configs.Meta.Weapon
         public string category;
         public Sprite icon;
         [Min(1)] public int weaponPrice;
-        [Min(1)] public int magazinePrice;
-        [Min(1)] public int extraRounds;
-        [Min(1)] public int suppressorPrice;
-        [Range(0.1f, 1f)] public float spreadMultiplier;
+        public WorkbenchAttachment[] attachments = Array.Empty<WorkbenchAttachment>();
         [Min(1)] public int ammoPack;
         [Min(1)] public int ammoPrice;
 
         public WeaponType Type => weapon.Type;
 
-        public int MagazineSize(WeaponAttachments attachments) =>
-            weapon.MagazineSize + ((attachments & WeaponAttachments.Magazine) != 0 ? extraRounds : 0);
+        public WorkbenchAttachment FindAttachment(WeaponAttachments slot) =>
+            Array.Find(attachments, entry => entry != null && entry.slot == slot);
 
-        public float SpreadScale(WeaponAttachments attachments) =>
-            (attachments & WeaponAttachments.Suppressor) != 0 ? spreadMultiplier : 1f;
+        public int MagazineSize(WeaponAttachments installed)
+        {
+            int size = weapon.MagazineSize;
+            foreach (var item in attachments)
+                if (item != null && (installed & item.slot) != 0)
+                    size += item.extraRounds;
+            return size;
+        }
+
+        public Vector3 RecoilScale(WeaponAttachments installed)
+        {
+            Vector3 result = Vector3.one;
+            foreach (var item in attachments)
+            {
+                if (item == null || (installed & item.slot) == 0) continue;
+                result.x *= item.verticalRecoil > 0f ? item.verticalRecoil : 1f;
+                result.y *= item.lateralRecoil > 0f ? item.lateralRecoil : 1f;
+                result.z *= item.recoveryTime > 0f ? item.recoveryTime : 1f;
+            }
+            return result;
+        }
+
+        public float SpreadScale(WeaponAttachments installed)
+        {
+            float scale = 1f;
+            foreach (var item in attachments)
+                if (item != null && (installed & item.slot) != 0)
+                    scale *= item.spreadScale;
+            return scale;
+        }
+
+        public float AimSpreadScale(WeaponAttachments installed)
+        {
+            float scale = 1f;
+            foreach (var item in attachments)
+                if (item != null && (installed & item.slot) != 0)
+                    scale *= item.aimSpreadScale;
+            return scale;
+        }
+
+        public float SpreadKickScale(WeaponAttachments installed)
+        {
+            float scale = 1f;
+            foreach (var item in attachments)
+                if (item != null && (installed & item.slot) != 0)
+                    scale *= item.spreadKickScale;
+            return scale;
+        }
     }
 
     [Serializable]

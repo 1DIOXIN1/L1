@@ -13,6 +13,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
         private readonly ConfigsProviderService _configsProviderService;
 
         private Player _player;
+        private int _previousHealth;
 
         public PlayerVitalsPresenter(
             GameplayScreenView view,
@@ -39,6 +40,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             if (_player == null)
                 return;
 
+            _previousHealth = player.CurrentHealth;
             _player.HealthChanged += OnHealthChanged;
             OnHealthChanged(_player.CurrentHealth, _player.MaxHealth);
         }
@@ -48,6 +50,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             if (_player == null)
                 return;
 
+            _view.TickHealthPulse();
             float maxStamina = Mathf.Max(0.01f, _player.MaxStamina);
             _view.SetStamina(_player.Stamina / maxStamina);
         }
@@ -68,6 +71,8 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
         private void OnHealthChanged(int current, int max)
         {
+            if (current < _previousHealth) _view.PulseHealth();
+            _previousHealth = current;
             float maxHealth = Mathf.Max(1, max);
             _view.SetHealth(current / maxHealth);
         }

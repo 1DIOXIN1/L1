@@ -9,10 +9,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
     {
         private readonly HitImpactService _hitImpacts;
 
-        public EnemyAttackBehaviorFactory(HitImpactService hitImpacts)
+        public EnemyAttackBehaviorFactory(HitImpactService hitImpacts, BulletTracerService tracers = null)
         {
             _hitImpacts = hitImpacts;
+            Tracers = tracers;
         }
+
+        internal BulletTracerService Tracers { get; }
+        internal HitImpactService Impacts => _hitImpacts;
 
         public IEnemyAttackBehavior Create(
             EnemyAttackBehaviorConfig config,

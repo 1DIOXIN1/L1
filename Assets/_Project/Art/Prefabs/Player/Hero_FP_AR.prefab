@@ -1,5 +1,129 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1651887441168404971
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 352364071533142386}
+  m_Layer: 0
+  m_Name: R404_AR_Case_Socket
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &352364071533142386
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1651887441168404971}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.000185, y: 0.000606, z: 0.000296}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6239986204936431149}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3342222096877125816
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7539454161367585344}
+  m_Layer: 0
+  m_Name: R404_AR_BarrelTip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7539454161367585344
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3342222096877125816}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.000347, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7868873407201506649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4016225448632500591
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7217427518947240740}
+  m_Layer: 0
+  m_Name: R404_AR_Sight_Socket
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7217427518947240740
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4016225448632500591}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.000005, y: 0.000403, z: 0.000763}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6239986204936431149}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4767976942851745571
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 285024913998298753}
+  m_Layer: 0
+  m_Name: R404_AR_SuppressedFlash_Socket
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &285024913998298753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4767976942851745571}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.000409, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7868873407201506649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6915904217759708398
 GameObject:
   m_ObjectHideFlags: 0
@@ -33,6 +157,22 @@ Transform:
   - {fileID: 6298344232510816926}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7623774982976963251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6915904217759708398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee3412708745f8748a6bdc5451726759, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  style: {fileID: -8284906801975203172, guid: 40e3c16f5965f7b479bea31795171188, type: 2}
+  graphicShader: {fileID: 4800000, guid: 92e9f1ae0236a344785f4bda4e715db1, type: 3}
+  painterlyShader: {fileID: 4800000, guid: 2f198546a95918b4aacff99e79244e66, type: 3}
+  brush: {fileID: 2800000, guid: ee98ac25d026a08439d240ae2fc1d872, type: 3}
 --- !u!1001 &5828378960774129013
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -97,9 +237,25 @@ PrefabInstance:
       propertyPath: m_UpdateWhenOffscreen
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -5198335973416319951, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -2906725724072060763, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -2133887079498441667, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
       propertyPath: m_Name
       value: Hero_FP_AR
+      objectReference: {fileID: 0}
+    - target: {fileID: 960179246795149980, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4169256653499929526, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
       propertyPath: m_CastShadows
@@ -135,27 +291,33 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 466806099469632344, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7217427518947240740}
+    - targetCorrespondingSourceObject: {fileID: 466806099469632344, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 352364071533142386}
+    - targetCorrespondingSourceObject: {fileID: 4454435398181851180, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 285024913998298753}
+    - targetCorrespondingSourceObject: {fileID: 4454435398181851180, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7539454161367585344}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+--- !u!4 &6239986204936431149 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 466806099469632344, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+  m_PrefabInstance: {fileID: 5828378960774129013}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6298344232510816926 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
   m_PrefabInstance: {fileID: 5828378960774129013}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7623774982976963251
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+--- !u!4 &7868873407201506649 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4454435398181851180, guid: ce32cd665cd698947ac6f9f6dc1e4041, type: 3}
+  m_PrefabInstance: {fileID: 5828378960774129013}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6915904217759708398}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ee3412708745f8748a6bdc5451726759, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  style: {fileID: -8284906801975203172, guid: 40e3c16f5965f7b479bea31795171188, type: 2}
-  graphicShader: {fileID: 4800000, guid: 92e9f1ae0236a344785f4bda4e715db1, type: 3}
-  painterlyShader: {fileID: 4800000, guid: 2f198546a95918b4aacff99e79244e66, type: 3}
-  brush: {fileID: 2800000, guid: ee98ac25d026a08439d240ae2fc1d872, type: 3}

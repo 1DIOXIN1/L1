@@ -372,3 +372,4 @@ MonoBehaviour:
   assaultRifle: {fileID: 6915904217759708398, guid: a5965d7ba9d5a0d46bfd433bf2ec1ad8, type: 3}
   shocker: {fileID: 371676286601580641, guid: aec63ae4e9e04d149bcccde40b4e0855, type: 3}
   pistol: {fileID: 351094671705466598, guid: 5cc7eb302a463994b8a762294d88a5b5, type: 3}
+  shotgun: {fileID: 5939828893836475501, guid: f2394799d46c93c4d87630811ab77181, type: 3}

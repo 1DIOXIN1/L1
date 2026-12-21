@@ -111,7 +111,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
             _playerCamera.SetWeaponVisualFollow(weaponVisualFollow);
             PlayerFirstPersonWeapons firstPerson = instance.GetComponent<PlayerFirstPersonWeapons>();
             if (firstPerson != null)
-                firstPerson.Initialize(player, _playerCamera.LookCamera);
+                firstPerson.Initialize(player, _playerCamera.LookCamera,
+                    _playerStateService.GetAttachments, () => _playerCamera.IsAiming);
 
             PlayerWeaponView weaponView = new PlayerWeaponView(
                 weaponSocket,

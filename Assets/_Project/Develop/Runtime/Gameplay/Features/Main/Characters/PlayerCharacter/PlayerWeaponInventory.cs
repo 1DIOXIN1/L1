@@ -50,7 +50,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
                 if (entry != null)
                 {
                     WeaponAttachments attachments = _playerStateService.GetAttachments(type);
-                    weapon.SetModifiers(entry.MagazineSize(attachments) - entry.weapon.MagazineSize, entry.SpreadScale(attachments));
+                    weapon.SetModifiers(entry, attachments);
                     weapon.SetAmmo(ammo);
                 }
                 inventory.Add(weapon);

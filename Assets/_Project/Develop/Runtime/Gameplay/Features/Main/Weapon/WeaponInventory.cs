@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponsType;
 
@@ -22,6 +22,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
         public void ToggleStunGun()
         {
+            (CurrentWeapon as Weapon)?.CancelShellReload();
             _stunGunDrawn = !_stunGunDrawn;
             WeaponChanged?.Invoke(CurrentWeapon);
         }
@@ -54,6 +55,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
                 return false;
 
             IWeapon removed = _weapons[index];
+            (removed as Weapon)?.CancelShellReload();
             _weapons.RemoveAt(index);
             Changed?.Invoke();
 
@@ -77,6 +79,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             if (!_stunGunDrawn && _selectedWeapon == weapon)
                 return true;
 
+            (CurrentWeapon as Weapon)?.CancelShellReload();
             _stunGunDrawn = false;
             _selectedWeapon = weapon;
             WeaponChanged?.Invoke(_selectedWeapon);

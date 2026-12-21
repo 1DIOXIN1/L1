@@ -38,6 +38,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         {
             _attackCooldown -= deltaTime;
             float distance = _enemy.DistanceToPlayer();
+            float maxDistance = _enemy is TeacherEnemy ? float.PositiveInfinity : _config.MaxAttackDistance;
             float shootDistance = (_config.MinAttackDistance + _config.MaxAttackDistance) * 0.5f;
 
             if (IsAttackInProgress)
@@ -45,7 +46,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 _enemy.StopAgent();
                 _enemy.LookAtPlayer(deltaTime);
 
-                bool outOfRange = distance > _config.MaxAttackDistance ||
+                bool outOfRange = distance > maxDistance ||
                                   distance < _config.MinAttackDistance;
                 if (outOfRange)
                 {
@@ -59,7 +60,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 }
             }
 
-            if (distance > _config.MaxAttackDistance)
+            if (distance > maxDistance)
             {
                 _enemy.ChasePlayer(shootDistance);
                 _enemy.LookAtPlayer(deltaTime);
@@ -102,6 +103,18 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         {
             if (_awaitingAnimFire)
             {
+                if (_enemy is TeacherEnemy || _enemy is GuardEnemy guard && guard.HasPair)
+                {
+                    var state = _enemy.Animator.GetCurrentAnimatorStateInfo(0);
+                    if (state.IsName("Attack") && state.normalizedTime >= (_enemy is TeacherEnemy ? TeacherEnemy.FireTime : .35f))
+                        OnAnimFire();
+                    else if ((_animFireTimeout -= deltaTime) <= 0f && !_enemy.AnimatorPresenter.IsPlayingAttack())
+                    {
+                        CancelAttack();
+                        _attackCooldown = _config.AttackCooldown;
+                    }
+                    return;
+                }
                 _animFireTimeout -= deltaTime;
                 if (_animFireTimeout <= 0f)
                     OnAnimFire();
@@ -133,11 +146,13 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
         private void CancelAttack()
         {
+            if (_enemy is GuardEnemy guard) guard.CancelVolley();
             _burstTimer = 0f;
             _animFireTimeout = 0f;
             _burstShotsLeft = 0;
             _awaitingAnimFire = false;
             _waitingAttackEnd = false;
+            if (_enemy is TeacherEnemy teacher) teacher.StopBeam();
             _presentation.NotifyAttackStopped();
         }
 
@@ -162,11 +177,26 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         {
             _waitingAttackEnd = false;
             _attackCooldown = _config.AttackCooldown;
+            if (_enemy is TeacherEnemy teacher) teacher.StopBeam();
             _presentation.NotifyAttackStopped();
         }
 
         private void TryShoot()
         {
+            if (_enemy is GuardEnemy guard && guard.HasPair)
+            {
+                guard.StartVolley(_config, _hitImpacts);
+                _presentation.NotifyAttackFired();
+                return;
+            }
+
+            if (_enemy is TeacherEnemy teacher)
+            {
+                teacher.StartBeam(_config.Damage, _hitImpacts);
+                _presentation.NotifyAttackFired();
+                return;
+            }
+
             if (Random.value > _config.Accuracy)
                 return;
 

@@ -105,6 +105,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 return;
 
             _awaitingAnimFire = false;
+            _enemy.MarkAttackSurface(_config.AttackRange, false);
             OverlapShoot.Shoot(
                 _enemy.GetAttackOrigin(),
                 _config.AttackRange,

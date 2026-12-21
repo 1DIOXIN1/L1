@@ -7,10 +7,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
 {
     public sealed class ProjectileFireMode : IFireMode
     {
-        public void Fire(WeaponFireContext context)
+        public ShotFeedback Fire(WeaponFireContext context)
         {
             if (context.BulletPrefab == null || context.FirePoint == null || context.Config == null)
-                return;
+                return ShotFeedback.None;
 
             Vector3 direction = ResolveAimDirection(context);
 
@@ -22,7 +22,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
             if (projectileObject.TryGetComponent(out ProjectileShoot projectile) == false)
             {
                 Object.Destroy(projectileObject);
-                return;
+                return ShotFeedback.None;
             }
 
             projectile.Initialize(
@@ -32,6 +32,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
                 context.Config.BulletLifeTime,
                 context.Attacker,
                 context.HitImpacts);
+            return ShotFeedback.None;
         }
 
         private static Vector3 ResolveAimDirection(WeaponFireContext context)

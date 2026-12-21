@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharacters;
 using UnityEngine;
 
 namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
@@ -7,9 +8,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
     {
         private readonly Dictionary<int, IDamageble> _byColliderId = new Dictionary<int, IDamageble>();
 
+        private readonly List<EnemyBase> _robots = new();
+        internal IReadOnlyList<EnemyBase> Robots => _robots;
+
         public void Register(IDamageble damageble, Collider collider)
         {
             _byColliderId[collider.GetInstanceID()] = damageble;
+            if (damageble is EnemyBase robot && !_robots.Contains(robot))
+                _robots.Add(robot);
         }
 
         public void Register(IDamageble damageble, Collider[] colliders)
@@ -24,11 +30,13 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
 
         public void Unregister(Collider collider)
         {
+            if (TryGet(collider, out var target) && target is EnemyBase robot) _robots.Remove(robot);
             _byColliderId.Remove(collider.GetInstanceID());
         }
 
         public void Unregister(IDamageble damageble)
         {
+            if (damageble is EnemyBase robot) _robots.Remove(robot);
             List<int> removeKeys = null;
             foreach (KeyValuePair<int, IDamageble> pair in _byColliderId)
             {

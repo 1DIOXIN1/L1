@@ -10,6 +10,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         private readonly float _lostDecayTime;
         private readonly float _damageSuspicionBurst;
 
+        private float _soundHold;
         private DetectionPhase _phase = DetectionPhase.Calm;
         private float _meter;
         private float _lostHoldTimer;
@@ -47,6 +48,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_phase != DetectionPhase.Suspicious)
                 SetPhase(DetectionPhase.Suspicious);
 
+            _soundHold = Mathf.Lerp(.45f, 1.65f, suspicionAmount);
             _meter = Mathf.Clamp01(Mathf.Max(_meter, suspicionAmount));
             RaiseChanged();
         }
@@ -80,6 +82,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                         _alarmPendingSight = false;
                         AddSight(deltaTime);
                     }
+                    else if (_soundHold > 0f)
+                        _soundHold -= deltaTime;
                     else if (_alarmPendingSight == false)
                     {
                         _meter = Mathf.Max(0f, _meter - deltaTime / _suspiciousFillTime);
@@ -162,6 +166,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_phase == phase)
                 return;
 
+            if (phase != DetectionPhase.Suspicious) _soundHold = 0;
             _phase = phase;
             RaiseChanged();
         }

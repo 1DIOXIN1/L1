@@ -17,7 +17,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         private bool _wasReloading;
         private uint _jumpSequence;
         private int _lastStep = -1;
-        private int _lastRifleShot = -1;
+        private int _lastRifleShot = -1, _lastPistol = -1, _lastShotgun = -1, _lastZap = -1;
+        private int _lastQuietRifle = -1, _lastQuietPistol = -1, _lastInsert = -1;
+        private int _loaded;
+        private ShellReloadStage _lastShellStage;
         private int _lastJump = -1;
         private int _lastLanding = -1;
 
@@ -36,7 +39,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
                 _weapon.Fired -= PlayShot;
             if (_reloadSource != null)
                 _reloadSource.Stop();
+            if (weapon != null && _weapon != null && weapon != _weapon)
+                Play(_config.draw, _config.ReloadVolume * .54f);
             _wasReloading = false;
+            _lastShellStage = ShellReloadStage.None;
+            _loaded = weapon?.Ammo ?? 0;
             _weapon = weapon;
             if (_weapon != null)
                 _weapon.Fired += PlayShot;
@@ -79,7 +86,20 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         private void TickReload()
         {
             bool reloading = _weapon != null && _weapon.IsReloading;
-            if (_reloadSource != null && reloading != _wasReloading)
+            if (_weapon is Weapon.Weapon gun && gun.Type == WeaponType.Shotgun)
+            {
+                // Seats are driven by the ammo commit. Cancelling an unseated shell stays silent.
+                if (gun.Ammo > _loaded && (reloading || _wasReloading))
+                    Play(Choose(_config.shellInserts, ref _lastInsert), _config.ReloadVolume);
+                if (gun.CurrentShellStage == ShellReloadStage.End && _lastShellStage != ShellReloadStage.End)
+                    Play(_config.shellLock, _config.ReloadVolume * .77f);
+                _lastShellStage = gun.CurrentShellStage;
+                _loaded = gun.Ammo;
+                _wasReloading = reloading;
+                return;
+            }
+
+            if (_reloadSource != null && reloading != _wasReloading && _weapon != null)
             {
                 _reloadSource.Stop();
                 AudioClip clip = _weapon.Type == WeaponType.Ak74 ? _config.RifleReload
@@ -98,16 +118,26 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
         private void PlayShot()
         {
+            bool suppressed = _weapon is Weapon.Weapon gun && gun.Suppressed;
+            _loaded = _weapon.Ammo;
             switch (_weapon.Type)
             {
                 case WeaponType.StunGun:
-                    Play(_config.Zap, _config.ZapVolume);
+                    Play(Choose(_config.discharges, ref _lastZap) ?? _config.Zap, _config.ZapVolume);
                     break;
                 case WeaponType.Ak74:
-                    Play(Choose(_config.RifleShots, ref _lastRifleShot) ?? _config.Shot, _config.RifleVolume);
+                    AudioClip rifle = suppressed ? Choose(_config.suppressedRifle, ref _lastQuietRifle) : null;
+                    Play(rifle ?? Choose(_config.RifleShots, ref _lastRifleShot) ?? _config.Shot,
+                        _config.RifleVolume * (suppressed ? .66f : 1f));
                     break;
                 case WeaponType.Usp:
-                    Play(_config.PistolShot ?? _config.Shot, _config.PistolVolume);
+                    AudioClip pistol = suppressed ? Choose(_config.suppressedPistol, ref _lastQuietPistol) : null;
+                    Play(pistol ?? Choose(_config.pistolShots, ref _lastPistol) ?? _config.PistolShot ?? _config.Shot,
+                        _config.PistolVolume * (suppressed ? .65f : 1f));
+                    break;
+
+                case WeaponType.Shotgun:
+                    Play(Choose(_config.shotgunShots, ref _lastShotgun) ?? _config.Shot, _config.ShotVolume);
                     break;
                 default:
                     Play(_config.Shot, _config.ShotVolume);

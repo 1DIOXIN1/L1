@@ -15,6 +15,26 @@ namespace _Project.Develop.Runtime.Configs.Meta.Characters.Player
         [field: SerializeField] public AudioClip PistolShot { get; private set; }
         [field: SerializeField] public AudioClip RifleReload { get; private set; }
         [field: SerializeField] public AudioClip PistolReload { get; private set; }
+        [Header("Player weapon variations")]
+        public AudioClip[] suppressedRifle;
+        public AudioClip[] suppressedPistol;
+        public AudioClip[] pistolShots;
+        public AudioClip[] shotgunShots;
+        public AudioClip[] discharges;
+        public AudioClip[] shellInserts;
+        public AudioClip shellLock;
+        public AudioClip draw;
+        [Header("Combat in world space")]
+        public AudioClip[] metalHits;
+        public AudioClip sensorHit;
+        public AudioClip destroyed;
+        public AudioClip stoneHit;
+        public AudioClip woodHit;
+        public AudioClip arcHit;
+        public AudioClip guardShot;
+        [Range(0f,1f)] public float impactVolume = .49f;
+        [Range(0f,1f)] public float guardVolume = .43f;
+
         [field: SerializeField] public AudioClip[] Jump { get; private set; }
         [field: SerializeField] public AudioClip[] Landing { get; private set; }
 

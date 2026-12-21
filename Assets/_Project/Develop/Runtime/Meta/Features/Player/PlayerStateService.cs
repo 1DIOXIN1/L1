@@ -161,7 +161,9 @@ namespace _Project.Develop.Runtime.Meta.Features.Player
             if (data.ReserveAmmoByWeapon != null)
             {
                 foreach (KeyValuePair<WeaponType, int> pair in data.ReserveAmmoByWeapon)
-                    _reserveAmmoByWeapon[pair.Key] = Mathf.Max(0, pair.Value);
+                    _reserveAmmoByWeapon[pair.Key] = pair.Key == WeaponType.Shotgun
+                        ? Mathf.Clamp(pair.Value, 0, GetWeaponConfig(pair.Key).ReserveAmmo)
+                        : Mathf.Max(0, pair.Value);
             }
             else
             {

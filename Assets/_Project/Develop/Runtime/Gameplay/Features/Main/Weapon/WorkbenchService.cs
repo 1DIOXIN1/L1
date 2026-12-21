@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 {
-    public enum WorkbenchAction { Weapon, Magazine, Suppressor, Ammo }
+    public enum WorkbenchAction { Weapon, Magazine, Suppressor, Ammo, Sight, Grip, Stock }
 
     public readonly struct WorkbenchOffer
     {
@@ -67,27 +67,39 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             if (!owned)
                 return new WorkbenchOffer(0, WorkbenchText.WeaponRequired);
 
-            WeaponAttachments installed = Attachments(entry);
-
-            switch (action)
+            if (action == WorkbenchAction.Ammo)
             {
-                case WorkbenchAction.Magazine:
-                    return (installed & WeaponAttachments.Magazine) != 0
-                        ? new WorkbenchOffer(0, WorkbenchText.Installed) : QuotePrice(entry.magazinePrice);
-
-                case WorkbenchAction.Suppressor:
-                    return (installed & WeaponAttachments.Suppressor) != 0
-                        ? new WorkbenchOffer(0, WorkbenchText.Installed) : QuotePrice(entry.suppressorPrice);
-
-                case WorkbenchAction.Ammo:
-                    int quantity = AmmoQuantity(entry);
-                    return quantity == 0 ? new WorkbenchOffer(0, WorkbenchText.ReserveFull)
-                        : QuotePrice(Mathf.CeilToInt((float)entry.ammoPrice * quantity / entry.ammoPack));
-
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(action));
+                int quantity = AmmoQuantity(entry);
+                return quantity == 0 ? new WorkbenchOffer(0, WorkbenchText.ReserveFull)
+                    : QuotePrice(Mathf.CeilToInt((float)entry.ammoPrice * quantity / entry.ammoPack));
             }
+
+            var part = entry.FindAttachment(GetSlot(action));
+            if (part == null)
+                return new WorkbenchOffer(0, "Несовместимо");
+            return (Attachments(entry) & part.slot) != 0
+                ? new WorkbenchOffer(0, WorkbenchText.Installed) : QuotePrice(part.price);
         }
+
+        public static WorkbenchAction ActionFor(WeaponAttachments slot) => slot switch
+        {
+            WeaponAttachments.Magazine => WorkbenchAction.Magazine,
+            WeaponAttachments.Suppressor => WorkbenchAction.Suppressor,
+            WeaponAttachments.Sight => WorkbenchAction.Sight,
+            WeaponAttachments.Grip => WorkbenchAction.Grip,
+            WeaponAttachments.Stock => WorkbenchAction.Stock,
+            _ => throw new ArgumentOutOfRangeException(nameof(slot))
+        };
+
+        private static WeaponAttachments GetSlot(WorkbenchAction action) => action switch
+        {
+            WorkbenchAction.Magazine => WeaponAttachments.Magazine,
+            WorkbenchAction.Suppressor => WeaponAttachments.Suppressor,
+            WorkbenchAction.Sight => WeaponAttachments.Sight,
+            WorkbenchAction.Grip => WeaponAttachments.Grip,
+            WorkbenchAction.Stock => WeaponAttachments.Stock,
+            _ => WeaponAttachments.None
+        };
 
         public bool TryBuy(WorkbenchWeapon entry, WorkbenchAction action)
         {
@@ -113,11 +125,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
                     weapon.SetReserveAmmo(weapon.ReserveAmmo + AmmoQuantity(entry));
                 else
                 {
-                    _state.Install(entry.Type, action == WorkbenchAction.Magazine
-                        ? WeaponAttachments.Magazine : WeaponAttachments.Suppressor);
+                    _state.Install(entry.Type, GetSlot(action));
 
                     WeaponAttachments installed = Attachments(entry);
-                    weapon.SetModifiers(entry.MagazineSize(installed) - entry.weapon.MagazineSize, entry.SpreadScale(installed));
+                    weapon.SetModifiers(entry, installed);
                 }
             }
 

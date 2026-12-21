@@ -1,5 +1,6 @@
 using _Project.Develop.Runtime.Gameplay.Features.Main.Gadget;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Weapon;
+using _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponsType;
 
 namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerCharacter
 {
@@ -50,7 +51,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
 
             weapon.Tick(deltaTime);
 
-            if (weapon.IsAutomatic && isShootHeld)
+            // The USP still plays a separate semiauto shot for each successful attempt.
+            // Weapon.Shoot enforces its existing interval and reload gate.
+            if (isShootHeld && (weapon.IsAutomatic || weapon.Type == WeaponType.Usp))
                 weapon.Shoot();
         }
     }

@@ -198,7 +198,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Arsenal
             IWeapon weapon = _weapons[_hoveredIndex];
 
             if (weaponNameText != null)
-                weaponNameText.text = weapon.Type.ToString();
+                weaponNameText.text = weapon.Type == WeaponType.Shotgun ? "Shotgun" : weapon.Type.ToString();
             if (ammoText != null)
                 ammoText.text = weapon.Ammo.ToString();
         }

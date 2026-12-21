@@ -1,4 +1,5 @@
 using System;
+using _Project.Develop.Runtime.Configs.Meta.Weapon;
 using _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponsType;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         event Action AmmoChanged;
         event Action Fired;
 
+        WeaponAttachments Attachments { get; }
         WeaponType Type { get; }
         int Ammo { get; }
         int ReserveAmmo { get; }
@@ -26,7 +28,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
         void Tick(float deltaTime);
         void Shoot();
         void Reload();
-        void SetModifiers(int magazineBonus, float spreadScale);
+        void SetModifiers(WorkbenchWeapon entry, WeaponAttachments attachments);
         void SetAmmo(int ammo);
         void SetReserveAmmo(int reserveAmmo);
         void SetAimCamera(Camera aimCamera);

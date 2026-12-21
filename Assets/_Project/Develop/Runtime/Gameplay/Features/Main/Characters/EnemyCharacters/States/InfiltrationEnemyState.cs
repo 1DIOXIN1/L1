@@ -33,6 +33,12 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (context.Player == null)
                 return;
 
+            if (context.Enemy is TeacherEnemy teacher && teacher.Firing)
+            {
+                context.Enemy.StopAgent();
+                return;
+            }
+
             bool canSee = context.Enemy.CanSeePlayer();
 
             if (canSee)

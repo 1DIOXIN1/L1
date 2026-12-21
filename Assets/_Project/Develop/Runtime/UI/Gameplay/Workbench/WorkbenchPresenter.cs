@@ -30,6 +30,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
         private bool _closing;
         private bool _supplies;
         private int _selected;
+        private readonly System.Collections.Generic.List<WorkbenchAction> _actions = new(6);
 
         public WorkbenchPresenter(WorkbenchInteractable bench, WorkbenchView view, GameObject hud, WorkbenchConfig config,
             WorkbenchService shop, Player player, Camera camera, IInputService input, PlayerDataProvider data, CoroutinesPerformer coroutines)
@@ -193,9 +194,11 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             if (_input.CurrentContext != InputContext.Workbench)
                 return;
 
+            if (index < 0 || (_supplies ? index != 0 : index >= _actions.Count))
+                return;
             bool bought = _supplies
                 ? _shop.TryBuy(_config.Supplies[_selected])
-                : _shop.TryBuy(_config.Weapons[_selected], (WorkbenchAction)index);
+                : _shop.TryBuy(_config.Weapons[_selected], _actions[index]);
 
             if (bought)
             {
@@ -227,7 +230,8 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             WorkbenchSupply selected = _config.Supplies[_selected];
             _view.SetDetail(WorkbenchText.Supplies, selected.title, _view.GetSupplyIcon(selected), string.Format(WorkbenchText.StockDetail, _shop.SupplyCount(selected)), false);
 
-            ShowOffer(0, WorkbenchText.BuyOne, _shop.Quote(selected));
+            _view.SetActionHeading("СНАБЖЕНИЕ");
+            ShowOffer(0, WorkbenchText.BuyOne, "Пополнить запас", _shop.Quote(selected));
             _view.SetActionCount(1);
         }
 
@@ -250,25 +254,41 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             _view.SetDetail(entry.category, entry.title, entry.icon,
                 string.Format(WorkbenchText.Reserve, _shop.Reserve(entry), entry.weapon.ReserveAmmo), true);
 
-            _view.SetStat(0, capacity.ToString(), (float)capacity / (entry.weapon.MagazineSize + entry.extraRounds));
+            _view.SetStat(0, capacity.ToString(), (float)capacity /
+                Mathf.Max(1, entry.MagazineSize((WeaponAttachments)(-1))));
             _view.SetStat(1, string.Format(WorkbenchText.SpreadDegrees, spread), spread / entry.weapon.MaxHipSpreadDegrees);
 
-            ShowOffer(0, WorkbenchText.Assemble, _shop.Quote(entry, WorkbenchAction.Weapon));
-            ShowOffer(1, string.Format(WorkbenchText.Magazine, entry.extraRounds), _shop.Quote(entry, WorkbenchAction.Magazine));
-            ShowOffer(2, string.Format(WorkbenchText.Suppressor, 1f - entry.spreadMultiplier), _shop.Quote(entry, WorkbenchAction.Suppressor));
+            _actions.Clear();
+            _view.SetActionHeading("ОБВЕСЫ   /   БОЕЗАПАС");
+            if (!_shop.Owns(entry))
+                AddOffer(entry, WorkbenchAction.Weapon, WorkbenchText.Assemble, "Добавить в арсенал");
+            foreach (var part in entry.attachments)
+            {
+                if (part == null || part.slot == WeaponAttachments.None) continue;
+                AddOffer(entry, WorkbenchService.ActionFor(part.slot), part.title, part.Effect);
+            }
 
             int quantity = _shop.AmmoQuantity(entry);
-            ShowOffer(3, quantity > 0 ? string.Format(WorkbenchText.AmmoPack, quantity) : WorkbenchText.Ammo, _shop.Quote(entry, WorkbenchAction.Ammo));
+            AddOffer(entry, WorkbenchAction.Ammo, WorkbenchText.Ammo,
+                quantity > 0 ? $"+{quantity} в резерв" : "Пополнить резерв");
+            _view.SetActionCount(_actions.Count);
         }
 
-        private void ShowOffer(int index, string label, WorkbenchOffer offer)
+        private void AddOffer(WorkbenchWeapon entry, WorkbenchAction action, string label, string effect)
+        {
+            int index = _actions.Count;
+            _actions.Add(action);
+            ShowOffer(index, label, effect, _shop.Quote(entry, action));
+        }
+
+        private void ShowOffer(int index, string label, string effect, WorkbenchOffer offer)
         {
             string status = offer.Status ?? string.Format(WorkbenchText.ShortPrice, offer.Price);
-
             if (!offer.Available && offer.Price > 0)
-                status = string.Format(WorkbenchText.BlockedPrice, offer.Price, offer.Status);
-
-            _view.SetAction(index, label, status, offer.Available);
+                status = string.Format(WorkbenchText.ShortPrice, offer.Price) + "\nМало металла";
+            if (offer.Status == WorkbenchText.WeaponRequired) status = "Нужно\nоружие";
+            _view.SetAction(index, label, effect, status, offer.Available,
+                offer.Status == WorkbenchText.Installed);
         }
     }
 }

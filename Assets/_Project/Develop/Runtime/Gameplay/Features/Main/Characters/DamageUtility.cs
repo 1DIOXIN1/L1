@@ -16,7 +16,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters
             if (collider == null || damage <= 0)
                 return false;
 
-            if (_registry.TryGet(collider, out IDamageble target) == false)
+            if (_registry == null || !_registry.TryGet(collider, out IDamageble target))
                 return false;
 
             if (ReferenceEquals(attacker, target))

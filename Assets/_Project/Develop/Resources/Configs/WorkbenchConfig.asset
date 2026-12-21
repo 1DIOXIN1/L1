@@ -15,48 +15,139 @@ MonoBehaviour:
   weapons:
   - weapon: {fileID: 11400000, guid: 76519bb5fd1e4f9cbfba4a9e68761ff0, type: 2}
     title: USP
-    category: ПИСТОЛЕТ
+    category: "\u041F\u0418\u0421\u0422\u041E\u041B\u0415\u0422"
     icon: {fileID: 21300000, guid: f032a54dd8424214d87426fc6e258a08, type: 3}
     weaponPrice: 60
-    magazinePrice: 24
-    extraRounds: 6
-    suppressorPrice: 32
-    spreadMultiplier: 0.7
+    attachments:
+    - slot: 1
+      title: "\u0423\u0434\u043B\u0438\u043D\u0451\u043D\u043D\u044B\u0439 \u043C\u0430\u0433\u0430\u0437\u0438\u043D"
+      price: 24
+      extraRounds: 6
+      spreadScale: 1
+      aimSpreadScale: 1
+      spreadKickScale: 1
+      verticalRecoil: 0.965
+      lateralRecoil: 0.955
+      recoveryTime: 1.035
+    - slot: 2
+      title: "\u0413\u043B\u0443\u0448\u0438\u0442\u0435\u043B\u044C"
+      price: 32
+      extraRounds: 0
+      spreadScale: 0.7
+      aimSpreadScale: 1
+      spreadKickScale: 1
+      verticalRecoil: 0.87
+      lateralRecoil: 0.88
+      recoveryTime: 1.02
+    - slot: 4
+      title: "\u041A\u043E\u043B\u043B\u0438\u043C\u0430\u0442\u043E\u0440"
+      price: 27
+      extraRounds: 0
+      spreadScale: 1
+      aimSpreadScale: 0.75
+      spreadKickScale: 1
+      verticalRecoil: 0.99
+      lateralRecoil: 0.98
+      recoveryTime: 0.99
     ammoPack: 12
     ammoPrice: 6
   - weapon: {fileID: 11400000, guid: 16fa1792d4423744794d1a6481f46c0e, type: 2}
-    title: MP5
-    category: ПИСТОЛЕТ-ПУЛЕМЁТ
-    icon: {fileID: 21300000, guid: 1c1a539926ddc6f489791855dfc144fa, type: 3}
+    title: "\u0414\u0440\u043E\u0431\u043E\u0432\u0438\u043A"
+    category: "\u041F\u043E\u043C\u043F\u043E\u0432\u044B\u0439 \u0434\u0440\u043E\u0431\u043E\u0432\u0438\u043A"
+    icon: {fileID: 21300000, guid: d00e355cf5f14492b11a6fac5f476a2b, type: 3}
     weaponPrice: 90
-    magazinePrice: 36
-    extraRounds: 10
-    suppressorPrice: 42
-    spreadMultiplier: 0.75
-    ammoPack: 30
+    attachments:
+    - slot: 4
+      title: "\u041A\u043E\u043B\u043B\u0438\u043C\u0430\u0442\u043E\u0440"
+      price: 34
+      extraRounds: 0
+      spreadScale: 1
+      aimSpreadScale: 0.78
+      spreadKickScale: 1
+      verticalRecoil: 0.99
+      lateralRecoil: 0.98
+      recoveryTime: 0.99
+    - slot: 8
+      title: "\u0420\u0443\u043A\u043E\u044F\u0442\u044C \u0446\u0435\u0432\u044C\u044F"
+      price: 30
+      extraRounds: 0
+      spreadScale: 0.86
+      aimSpreadScale: 1
+      spreadKickScale: 1
+      verticalRecoil: 0.82
+      lateralRecoil: 0.58
+      recoveryTime: 0.83
+    - slot: 16
+      title: "\u041F\u0440\u0438\u043A\u043B\u0430\u0434 \u0441 \u0434\u0435\u043C\u043F\u0444\u0435\u0440\u043E\u043C"
+      price: 38
+      extraRounds: 0
+      spreadScale: 1
+      aimSpreadScale: 1
+      spreadKickScale: 0.68
+      verticalRecoil: 0.6
+      lateralRecoil: 0.77
+      recoveryTime: 0.71
+    ammoPack: 12
     ammoPrice: 12
   - weapon: {fileID: 11400000, guid: 1c055b955cd7480dbad885832c5c1059, type: 2}
-    title: АК-74
-    category: ШТУРМОВАЯ ВИНТОВКА
+    title: "\u0410\u041A-74"
+    category: "\u0428\u0422\u0423\u0420\u041C\u041E\u0412\u0410\u042F \u0412\u0418\u041D\u0422\u041E\u0412\u041A\u0410"
     icon: {fileID: 21300000, guid: 6f8a4f6db3283af4aa2ee04ae3a560d0, type: 3}
     weaponPrice: 120
-    magazinePrice: 42
-    extraRounds: 15
-    suppressorPrice: 48
-    spreadMultiplier: 0.7
+    attachments:
+    - slot: 1
+      title: "\u0411\u0430\u0440\u0430\u0431\u0430\u043D\u043D\u044B\u0439 \u043C\u0430\u0433\u0430\u0437\u0438\u043D"
+      price: 42
+      extraRounds: 15
+      spreadScale: 1
+      aimSpreadScale: 1
+      spreadKickScale: 1
+      verticalRecoil: 0.92
+      lateralRecoil: 0.94
+      recoveryTime: 1.08
+    - slot: 2
+      title: "\u0413\u043B\u0443\u0448\u0438\u0442\u0435\u043B\u044C"
+      price: 48
+      extraRounds: 0
+      spreadScale: 0.7
+      aimSpreadScale: 1
+      spreadKickScale: 1
+      verticalRecoil: 0.87
+      lateralRecoil: 0.88
+      recoveryTime: 1.02
+    - slot: 4
+      title: "\u041A\u043E\u043B\u043B\u0438\u043C\u0430\u0442\u043E\u0440"
+      price: 34
+      extraRounds: 0
+      spreadScale: 1
+      aimSpreadScale: 0.75
+      spreadKickScale: 1
+      verticalRecoil: 0.99
+      lateralRecoil: 0.98
+      recoveryTime: 0.99
+    - slot: 8
+      title: "\u041F\u0435\u0440\u0435\u0434\u043D\u044F\u044F \u0440\u0443\u043A\u043E\u044F\u0442\u044C"
+      price: 30
+      extraRounds: 0
+      spreadScale: 0.85
+      aimSpreadScale: 1
+      spreadKickScale: 1
+      verticalRecoil: 0.82
+      lateralRecoil: 0.58
+      recoveryTime: 0.83
     ammoPack: 30
     ammoPrice: 15
   supplies:
   - type: 0
-    title: Аптечка
+    title: "\u0410\u043F\u0442\u0435\u0447\u043A\u0430"
     icon: {fileID: 21300000, guid: 92762b93e2295c14caba4478be1711a2, type: 3}
     price: 18
   - type: 1
-    title: ЭМИ-граната
+    title: "\u042D\u041C\u0418-\u0433\u0440\u0430\u043D\u0430\u0442\u0430"
     icon: {fileID: 21300000, guid: 17b13dbbe0d81fc488e6fe92aeec74f4, type: 3}
     price: 30
   - type: 2
-    title: Энергетик
+    title: "\u042D\u043D\u0435\u0440\u0433\u0435\u0442\u0438\u043A"
     icon: {fileID: 21300000, guid: d05988f6cb44f514a82e36848423b9bc, type: 3}
     price: 12
   <MissionReward>k__BackingField: 60

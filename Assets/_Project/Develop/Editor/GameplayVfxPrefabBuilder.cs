@@ -177,7 +177,7 @@ namespace _Project.Develop.Editor
         {
             GameObject root = new GameObject("WeaponMuzzleVfx");
 
-            GameObject flashObject = CreateChild(root.transform, "VFX_MuzzleFlash", new Vector3(0f, 0.02f, 0.42f));
+            GameObject flashObject = CreateChild(root.transform, "VFX_MuzzleFlash", Vector3.zero);
             ParticleSystem flash = flashObject.AddComponent<ParticleSystem>();
             ConfigureBurstParticles(
                 flash,
@@ -220,7 +220,7 @@ namespace _Project.Develop.Editor
             pulseSo.FindProperty("flashRenderer").objectReferenceValue = flashRenderer;
             pulseSo.ApplyModifiedPropertiesWithoutUndo();
 
-            GameObject smokeObject = CreateChild(root.transform, "VFX_MuzzleSmoke", new Vector3(0f, 0.02f, 0.42f));
+            GameObject smokeObject = CreateChild(root.transform, "VFX_MuzzleSmoke", Vector3.zero);
             ParticleSystem smoke = smokeObject.AddComponent<ParticleSystem>();
             ConfigureBurstParticles(
                 smoke,
@@ -239,7 +239,7 @@ namespace _Project.Develop.Editor
                 gravity: -0.05f,
                 maxParticles: 10);
 
-            GameObject casingObject = CreateChild(root.transform, "VFX_CasingEject", new Vector3(0.05f, 0.02f, 0.1f));
+            GameObject casingObject = CreateChild(root.transform, "VFX_CasingEject", Vector3.zero);
             casingObject.transform.localRotation = Quaternion.Euler(0f, 0f, -35f);
             ParticleSystem casing = casingObject.AddComponent<ParticleSystem>();
             ConfigureBurstParticles(

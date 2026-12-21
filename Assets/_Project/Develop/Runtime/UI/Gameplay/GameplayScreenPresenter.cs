@@ -61,6 +61,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
         {
             _vitalsPresenter.AttachPlayer(player);
             _weaponHudPresenter.AttachPlayer(player);
+            _view.BindReticle(player, playerCamera);
             _detectionIconsPresenter.SetCamera(playerCamera.LookCamera);
             _weaponArsenalPresenter.AttachInventory(player.Combat.Weapons);
 

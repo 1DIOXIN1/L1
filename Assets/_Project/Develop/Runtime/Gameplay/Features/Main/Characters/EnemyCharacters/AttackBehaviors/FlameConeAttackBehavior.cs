@@ -75,6 +75,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
             if (_flameDamageTimer >= 1f)
             {
+                _enemy.MarkAttackSurface(_config.FlameRange, true);
                 FlameConeShoot.Shoot(
                     _enemy.GetAttackOrigin(),
                     _enemy.GetDirectionToPlayer(),

@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
 {
+    public enum ShotFeedback { None, Armor, Stun, Sensor, Destroyed }
+
     public readonly struct WeaponFireContext
     {
         public WeaponFireContext(
@@ -16,7 +18,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
             HitImpactService hitImpacts,
             bool isAiming,
             BulletTracerService tracers,
-            float currentSpreadDegrees, Transform visualMuzzle = null)
+            float currentSpreadDegrees, bool suppressed = false, Transform visualMuzzle = null)
         {
             FirePoint = firePoint;
             VisualMuzzle = visualMuzzle != null ? visualMuzzle : firePoint;
@@ -28,6 +30,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
             IsAiming = isAiming;
             Tracers = tracers;
             CurrentSpreadDegrees = currentSpreadDegrees;
+            Suppressed = suppressed;
         }
 
         public Transform FirePoint { get; }
@@ -37,6 +40,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.FireModes
         public GameObject BulletPrefab { get; }
         public Camera AimCamera { get; }
         public HitImpactService HitImpacts { get; }
+        public bool Suppressed { get; }
         public bool IsAiming { get; }
         public BulletTracerService Tracers { get; }
         public float CurrentSpreadDegrees { get; }

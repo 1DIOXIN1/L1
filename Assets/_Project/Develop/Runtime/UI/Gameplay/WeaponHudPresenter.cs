@@ -34,7 +34,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             int ammo = _playerStateService.GetAmmo(selected);
             int reserve = _playerStateService.GetReserveAmmo(selected);
             _view.SetAmmo(ammo, reserve);
-            _view.SetWeaponName(selected.ToString());
+            _view.SetWeaponName(DisplayName(selected));
             _view.SetWeaponIcon(config.HudIconActive);
         }
 
@@ -72,9 +72,18 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             _subscribedWeapon = weapon;
 
             if (_subscribedWeapon != null)
+            {
                 _subscribedWeapon.AmmoChanged += OnAmmoChanged;
+                _subscribedWeapon.Fired += OnShot;
+            }
 
             UpdateWeaponView(_subscribedWeapon);
+        }
+
+        private void OnShot()
+        {
+            if (_subscribedWeapon is Weapon gun)
+                _view.ShowImpact(gun.LastHit);
         }
 
         private void OnAmmoChanged()
@@ -88,8 +97,18 @@ namespace _Project.Develop.Runtime.UI.Gameplay
                 return;
 
             _subscribedWeapon.AmmoChanged -= OnAmmoChanged;
+            _subscribedWeapon.Fired -= OnShot;
             _subscribedWeapon = null;
         }
+
+        private static string DisplayName(WeaponType type) => type switch
+        {
+            WeaponType.Shotgun => "Дробовик",
+            WeaponType.Ak74 => "АК-74",
+            WeaponType.Usp => "USP",
+            WeaponType.StunGun => "Шокер",
+            _ => type.ToString()
+        };
 
         private void UpdateWeaponView(IWeapon weapon)
         {
@@ -102,7 +121,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             }
 
             _view.SetAmmo(weapon.Ammo, weapon.ReserveAmmo);
-            _view.SetWeaponName(weapon.Type.ToString());
+            _view.SetWeaponName(DisplayName(weapon.Type));
             _view.SetWeaponIcon(weapon.HudIconActive);
         }
     }
