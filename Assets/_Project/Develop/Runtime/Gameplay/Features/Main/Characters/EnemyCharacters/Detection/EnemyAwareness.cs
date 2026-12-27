@@ -48,7 +48,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_phase != DetectionPhase.Suspicious)
                 SetPhase(DetectionPhase.Suspicious);
 
-            _soundHold = Mathf.Lerp(.45f, 1.65f, suspicionAmount);
+            // Give a listener time to turn and reach a distinct sound.
+            _soundHold = Mathf.Max(_soundHold, Mathf.Lerp(1.25f, 5.5f, suspicionAmount));
             _meter = Mathf.Clamp01(Mathf.Max(_meter, suspicionAmount));
             RaiseChanged();
         }

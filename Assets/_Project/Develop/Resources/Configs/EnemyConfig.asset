@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcb2b156580c4401a05857595950ea26, type: 3}
   m_Name: EnemyConfig
   m_EditorClassIdentifier: 
-  <InfiltrationTriggerTime>k__BackingField: 5
+  <InfiltrationTriggerTime>k__BackingField: 0
   <InfiltrationSpreadRadius>k__BackingField: 25
   <PatrolPointWaitTime>k__BackingField: 1.5
   <PatrolPointReachDistance>k__BackingField: 0.6

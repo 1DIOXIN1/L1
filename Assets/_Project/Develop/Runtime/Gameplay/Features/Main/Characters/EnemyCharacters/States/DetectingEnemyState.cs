@@ -78,6 +78,10 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             {
                 _requestedTarget = context.InvestigatePosition;
 
+                // Turn immediately, including when a point falls inside stopping distance.
+                var toward = context.InvestigatePosition - context.Enemy.transform.position;
+                toward.y = 0f;
+                if (toward.sqrMagnitude > .05f) context.Enemy.RotateTowards(toward, deltaTime);
                 if (!NavMesh.SamplePosition(context.InvestigatePosition, out NavMeshHit hit, 2f, agent.areaMask)
                     || !agent.SetDestination(hit.position))
                 {
@@ -97,6 +101,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 return;
 
             if (agent.remainingDistance > agent.stoppingDistance + 0.35f)
+                return;
+            if (toTarget.sqrMagnitude > .05f &&
+                Vector3.Dot(context.Enemy.transform.forward, toTarget.normalized) < .85f)
                 return;
 
             context.HasInvestigateTarget = false;

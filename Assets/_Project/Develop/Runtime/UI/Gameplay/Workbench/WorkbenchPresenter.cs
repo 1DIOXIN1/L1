@@ -59,6 +59,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             _view.TabSelected += SelectTab;
             _view.ItemSelected += SelectItem;
             _view.ActionClicked += Buy;
+            _view.ActionHovered += HoverAction;
             _view.Closed += Close;
 
             _input.WorkbenchClosePressed += Close;
@@ -73,6 +74,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             _view.TabSelected -= SelectTab;
             _view.ItemSelected -= SelectItem;
             _view.ActionClicked -= Buy;
+            _view.ActionHovered -= HoverAction;
             _view.Closed -= Close;
 
             _input.WorkbenchClosePressed -= Close;
@@ -189,6 +191,24 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             Refresh();
         }
 
+        private void HoverAction(int index)
+        {
+            WeaponAttachments slot = WeaponAttachments.None;
+            if (!_supplies && index >= 0 && index < _actions.Count)
+            {
+                slot = _actions[index] switch
+                {
+                    WorkbenchAction.Magazine => WeaponAttachments.Magazine,
+                    WorkbenchAction.Suppressor => WeaponAttachments.Suppressor,
+                    WorkbenchAction.Sight => WeaponAttachments.Sight,
+                    WorkbenchAction.Grip => WeaponAttachments.Grip,
+                    WorkbenchAction.Stock => WeaponAttachments.Stock,
+                    _ => WeaponAttachments.None
+                };
+            }
+            _view.SetAttachmentHover(slot);
+        }
+
         private void Buy(int index)
         {
             if (_input.CurrentContext != InputContext.Workbench)
@@ -203,6 +223,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             if (bought)
             {
                 _bench.PlayFabrication();
+                _shop.CapturePlayerState();
                 _coroutines.StartPerform(_data.Save());
             }
 
@@ -243,7 +264,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             {
                 WorkbenchWeapon item = _config.Weapons[i];
                 string detail = _shop.Owns(item) ? WorkbenchText.Owned : string.Format(WorkbenchText.MetalPrice, item.weaponPrice);
-                _view.SetItem(i, item.title, detail, item.icon, i == _selected);
+                _view.SetItem(i, item.title, detail, WorkbenchView.WeaponIcon(item.weapon.Type,item.icon), i == _selected);
             }
 
             WorkbenchWeapon entry = _config.Weapons[_selected];
@@ -251,9 +272,10 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             int capacity = entry.MagazineSize(installed);
             float spread = entry.weapon.MaxHipSpreadDegrees * entry.SpreadScale(installed);
 
-            _view.SetDetail(entry.category, entry.title, entry.icon,
+            _view.SetDetail(entry.category, entry.title, WorkbenchView.WeaponIcon(entry.weapon.Type,entry.icon),
                 string.Format(WorkbenchText.Reserve, _shop.Reserve(entry), entry.weapon.ReserveAmmo), true);
 
+            _view.SetWeaponPreview(entry.Type, installed);
             _view.SetStat(0, capacity.ToString(), (float)capacity /
                 Mathf.Max(1, entry.MagazineSize((WeaponAttachments)(-1))));
             _view.SetStat(1, string.Format(WorkbenchText.SpreadDegrees, spread), spread / entry.weapon.MaxHipSpreadDegrees);
@@ -278,17 +300,32 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
         {
             int index = _actions.Count;
             _actions.Add(action);
-            ShowOffer(index, label, effect, _shop.Quote(entry, action));
+            ShowOffer(index, label, effect, _shop.Quote(entry, action), action switch
+            {
+                WorkbenchAction.Magazine => Insignia.Magazine,
+                WorkbenchAction.Suppressor => Insignia.Suppressor,
+                WorkbenchAction.Sight => Insignia.Sight,
+                WorkbenchAction.Stock => Insignia.Stock,
+                WorkbenchAction.Grip => Insignia.Grip,
+                WorkbenchAction.Ammo => Insignia.Cartridges,
+                _ => Insignia.Forge
+            });
         }
 
-        private void ShowOffer(int index, string label, string effect, WorkbenchOffer offer)
+        private void ShowOffer(int index, string label, string effect, WorkbenchOffer offer, Insignia symbol=Insignia.Box)
         {
-            string status = offer.Status ?? string.Format(WorkbenchText.ShortPrice, offer.Price);
+            string status = offer.Mode switch
+            {
+                AttachmentOfferMode.Remove => "\u0421\u043d\u044f\u0442\u044c",
+                AttachmentOfferMode.Equip => "\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c",
+                _ => offer.Status ?? string.Format(WorkbenchText.ShortPrice, offer.Price)
+            };
             if (!offer.Available && offer.Price > 0)
                 status = string.Format(WorkbenchText.ShortPrice, offer.Price) + "\nМало металла";
             if (offer.Status == WorkbenchText.WeaponRequired) status = "Нужно\nоружие";
             _view.SetAction(index, label, effect, status, offer.Available,
-                offer.Status == WorkbenchText.Installed);
+                offer.Mode == AttachmentOfferMode.Remove, symbol);
         }
     }
 }
+

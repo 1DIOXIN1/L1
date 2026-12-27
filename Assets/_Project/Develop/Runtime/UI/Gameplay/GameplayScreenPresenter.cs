@@ -14,8 +14,6 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 {
     public class GameplayScreenPresenter : IPresenter
     {
-        private const string SupplyCountsFormat = "1  Аптечка ×{0}     2  Энергетик ×{1}     3  ЭМИ ×{2}";
-
         private readonly GameplayScreenView _view;
         private readonly IInputService _input;
         private readonly GameplayPresentersFactory _presentersFactory;
@@ -79,13 +77,14 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             _vitalsPresenter?.Tick();
             _detectionIconsPresenter?.Tick();
             _weaponArsenalPresenter?.Tick();
+            _view.SetArsenalVisible(_input.CurrentContext == InputContext.Arsenal);
         }
 
         public void ShowSupplyCounts(MissionSupplies supplies) =>
-            _view.SetSupplyCounts(string.Format(SupplyCountsFormat,
+            _view.SetSupplyCounts(
                 supplies.Count(SupplyType.Medkit),
                 supplies.Count(SupplyType.EnergyDrink),
-                supplies.Count(SupplyType.EmpGrenade)));
+                supplies.Count(SupplyType.EmpGrenade));
 
         public void SetDetectionIconsVisible(bool visible)
         {

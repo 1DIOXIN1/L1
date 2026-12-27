@@ -210,13 +210,24 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_isInitialized == false || IsDead)
                 return;
 
+            // Noise updates the search point even if combat has already started.
+            // A confirmed visual target always takes precedence over a sound.
+            if (PowerCut || stimulus.SuspicionAmount <= 0f) return;
+            if (StateMachine.CurrentStateId == EnemyStateId.Infiltration)
+            {
+                if (!_context.Awareness.IsAlerted)
+                {
+                    _context.LastKnownPlayerPosition = stimulus.Position;
+                    _context.HasLastKnownPlayerPosition = true;
+                    _context.Awareness.NotifyStimulus(stimulus.SuspicionAmount);
+                }
+                return;
+            }
+
             _context.Awareness.NotifyStimulus(stimulus.SuspicionAmount);
             _context.InvestigatePosition = stimulus.Position;
             _context.HasInvestigateTarget = true;
             _context.InvestigatingGlass = stimulus.Type == NoiseStimulusType.BrokenGlass;
-
-            if (StateMachine.CurrentStateId == EnemyStateId.Infiltration)
-                return;
 
             if (StateMachine.CurrentStateId != EnemyStateId.Detecting)
                 EnterDetecting();
@@ -245,6 +256,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             }
 
             StateMachine.ChangeState(EnemyStateId.Infiltration);
+            if (_context.Config.InfiltrationTriggerTime <= 0f)
+            {
+                _context.AlarmSpreadTriggered = true;
+                _context.AIService.SpreadAlarm(this);
+            }
         }
 
         public void EnterInfiltration()
@@ -266,9 +282,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_isInitialized == false || IsDead)
                 return;
 
-            if (StateMachine.CurrentStateId == EnemyStateId.Infiltration &&
-                _context.IsSpotter &&
-                _context.IsAlarmResponder == false)
+            if (PowerCut || (StateMachine.CurrentStateId == EnemyStateId.Infiltration &&
+                _context.Awareness.IsAlerted))
                 return;
 
             _context.IsSpotter = false;
@@ -603,6 +618,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
         private IEnumerator WaitForPowerOffAnimation()
         {
+            // EMP freezes the animator at speed zero. Its cached state length can
+            // still be Infinity on the frame in which Finish(true) restores speed.
+            // Let the Animator evaluate once before reading the death state.
+            yield return null;
+
             float enterTimeout = 0.5f;
             float elapsed = 0f;
             while (elapsed < enterTimeout)
@@ -615,9 +635,19 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             }
 
             AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-            float waitSeconds = stateInfo.IsName(EnemyAnimatorParameters.PowerOff) && stateInfo.length > 0.05f
-                ? stateInfo.length * Mathf.Clamp01(1f - stateInfo.normalizedTime)
-                : _context.Config.DeathAnimationFallbackSeconds;
+            float waitSeconds = _context.Config.DeathAnimationFallbackSeconds;
+            if (stateInfo.IsName(EnemyAnimatorParameters.PowerOff) &&
+                stateInfo.length > 0.05f &&
+                !float.IsInfinity(stateInfo.length) &&
+                !float.IsNaN(stateInfo.normalizedTime) &&
+                !float.IsInfinity(stateInfo.normalizedTime))
+            {
+                waitSeconds = stateInfo.length * Mathf.Clamp01(1f - stateInfo.normalizedTime);
+            }
+
+            // Never let an invalid animation duration strand a dead enemy.
+            if (float.IsNaN(waitSeconds) || float.IsInfinity(waitSeconds) || waitSeconds < 0f)
+                waitSeconds = 2f;
 
             yield return new WaitForSeconds(waitSeconds);
         }

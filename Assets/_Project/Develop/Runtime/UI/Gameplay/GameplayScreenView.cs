@@ -23,6 +23,8 @@ namespace _Project.Develop.Runtime.UI.Gameplay
         [SerializeField] private GameObject sequenceViewRoot;
         [SerializeField] private PhoneView phoneView;
         [SerializeField] private GameObject crosshair;
+        [SerializeField] private bool useExo404 = true;
+        private Exo404Hud _exo;
 
         public PhoneView PhoneView => phoneView;
 
@@ -33,7 +35,18 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
             if (phoneView != null)
                 phoneView.SetVisible(false);
+            if (useExo404)
+            {
+                _exo = Exo404Hud.Create(transform);
+                foreach (string legacy in new[] {"HealthGroup","AmmoGroup","ConsumablesGroup","MissionSupplyCounts"})
+                {
+                    var item = transform.Find(legacy);
+                    if (item != null) item.gameObject.SetActive(false);
+                }
+            }
         }
+
+        public void SetArsenalVisible(bool visible) => _exo?.SetArsenal(visible);
 
         private PlayerCamera _view;
         private PlayerFirstPersonWeapons _hands;
@@ -111,6 +124,9 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
         private void LateUpdate()
         {
+            IWeapon exoWeapon = _view ? _view.Player?.Combat?.Weapons?.CurrentWeapon : null;
+            _exo?.SetTablet(phoneView != null && phoneView.IsVisible);
+            _exo?.Tick(_view ? _view.LookCamera : null, exoWeapon != null && exoWeapon.IsReloading);
             if (!_sightDot || !_view || !crosshair.activeInHierarchy) return;
             Camera cam = _view.LookCamera;
             if (!cam) return;
@@ -153,10 +169,14 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             if (_sightMap) Destroy(_sightMap);
         }
 
-        public void SetSupplyCounts(string counts)
+        public void SetSupplyCounts(int med, int stim, int emp)
         {
-            supplyCounts.text = counts;
-            supplyCounts.gameObject.SetActive(true);
+            _exo?.SetSupplies(med, stim, emp);
+            if (supplyCounts != null)
+            {
+                supplyCounts.text = $"1 Инъектор x{med}     2 Стимулятор x{stim}     3 ЭМИ x{emp}";
+                supplyCounts.gameObject.SetActive(_exo == null);
+            }
         }
 
         private Image _healthFill;
@@ -165,6 +185,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
         public void PulseHealth()
         {
+            _exo?.PulseHealth();
             if (!healthSlider || !healthSlider.fillRect) return;
             if (!_healthFill) _healthFill = healthSlider.fillRect.GetComponent<Image>();
             if (!_healthFill) return;
@@ -181,18 +202,21 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
         public void SetHealth(float normalized)
         {
+            _exo?.SetHealth(normalized);
             if (healthSlider != null)
                 healthSlider.value = Mathf.Clamp01(normalized);
         }
 
         public void SetStamina(float normalized)
         {
+            _exo?.SetStamina(normalized);
             if (staminaSlider != null)
                 staminaSlider.value = Mathf.Clamp01(normalized);
         }
 
-        public void SetAmmo(int currentMagazine, int reserveAmmo)
+        public void SetAmmo(int currentMagazine, int reserveAmmo, int magazineCapacity = 0)
         {
+            _exo?.SetAmmo(currentMagazine, reserveAmmo, magazineCapacity);
             if (currentAmmoText != null)
                 currentAmmoText.text = currentMagazine.ToString();
 
@@ -202,6 +226,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
 
         public void SetWeaponName(string weaponName)
         {
+            _exo?.SetWeaponName(weaponName);
             if (weaponNameText != null)
                 weaponNameText.text = weaponName;
         }
@@ -216,3 +241,4 @@ namespace _Project.Develop.Runtime.UI.Gameplay
         }
     }
 }
+

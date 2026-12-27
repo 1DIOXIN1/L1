@@ -86,10 +86,18 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
         public void Finish(bool death)
         {
+            // The scan is a separate renderer; a defeated bot must not retain it.
+            if (_overlay)
+            {
+                _overlay.enabled = false;
+                _overlay.SetPropertyBlock(null);
+                if (death) Object.Destroy(_overlay.gameObject);
+            }
+            SensorsOn = false;
+
             if (!Active) return;
             Active = false;
             _end = 0;
-            if (_overlay) _overlay.enabled = false;
             if (_canPose && _animator)
             {
                 _animator.speed = _speed;

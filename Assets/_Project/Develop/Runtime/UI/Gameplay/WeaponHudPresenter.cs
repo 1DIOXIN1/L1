@@ -33,7 +33,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             WeaponConfig config = _configsProviderService.GetConfig<WeaponsCatalogConfig>().GetWeapon(selected);
             int ammo = _playerStateService.GetAmmo(selected);
             int reserve = _playerStateService.GetReserveAmmo(selected);
-            _view.SetAmmo(ammo, reserve);
+            _view.SetAmmo(ammo, reserve, config.MagazineSize);
             _view.SetWeaponName(DisplayName(selected));
             _view.SetWeaponIcon(config.HudIconActive);
         }
@@ -101,11 +101,11 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             _subscribedWeapon = null;
         }
 
-        private static string DisplayName(WeaponType type) => type switch
+        internal static string DisplayName(WeaponType type) => type switch
         {
-            WeaponType.Shotgun => "Дробовик",
-            WeaponType.Ak74 => "АК-74",
-            WeaponType.Usp => "USP",
+            WeaponType.Shotgun => "SG-06 \u00AB\u041F\u0440\u043E\u043B\u043E\u043C\u00BB",
+            WeaponType.Ak74 => "AR-24 \u00AB\u0420\u0435\u0437\u043E\u043D\u00BB",
+            WeaponType.Usp => "P-18 \u00AB\u0418\u0441\u043A\u0440\u0430\u00BB",
             WeaponType.StunGun => "Шокер",
             _ => type.ToString()
         };
@@ -120,7 +120,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
                 return;
             }
 
-            _view.SetAmmo(weapon.Ammo, weapon.ReserveAmmo);
+            _view.SetAmmo(weapon.Ammo, weapon.ReserveAmmo, weapon.MagazineSize);
             _view.SetWeaponName(DisplayName(weapon.Type));
             _view.SetWeaponIcon(weapon.HudIconActive);
         }

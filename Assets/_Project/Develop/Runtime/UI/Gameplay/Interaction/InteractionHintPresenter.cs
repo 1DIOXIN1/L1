@@ -28,6 +28,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Interaction
             _views.Release(_view);
         }
 
-        private void OnFocusChanged(IInteractable focus) => _view.SetVisible(focus != null);
+        private void OnFocusChanged(IInteractable focus) => _view.SetFocus(focus);
     }
 }
+

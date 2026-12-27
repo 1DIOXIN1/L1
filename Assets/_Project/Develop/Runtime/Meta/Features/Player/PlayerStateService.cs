@@ -20,6 +20,7 @@ namespace _Project.Develop.Runtime.Meta.Features.Player
         private readonly List<WeaponType> _ownedWeapons = new();
 
         private Dictionary<WeaponType, WeaponAttachments> _attachments = new();
+        private Dictionary<WeaponType, WeaponAttachments> _ownedAttachments = new();
         private Dictionary<SupplyType, int> _supplies = new();
 
         private int _health;
@@ -93,8 +94,20 @@ namespace _Project.Develop.Runtime.Meta.Features.Player
         public WeaponAttachments GetAttachments(WeaponType type) =>
             _attachments.TryGetValue(type, out var value) ? value : WeaponAttachments.None;
 
-        public void Install(WeaponType type, WeaponAttachments attachment) =>
+        public WeaponAttachments GetOwnedAttachments(WeaponType type) =>
+            (_ownedAttachments.TryGetValue(type, out var value) ? value : WeaponAttachments.None) | GetAttachments(type);
+
+        public void Install(WeaponType type, WeaponAttachments attachment)
+        {
+            _ownedAttachments[type] = GetOwnedAttachments(type) | attachment;
             _attachments[type] = GetAttachments(type) | attachment;
+        }
+
+        public void Uninstall(WeaponType type, WeaponAttachments attachment)
+        {
+            _ownedAttachments[type] = GetOwnedAttachments(type);
+            _attachments[type] = GetAttachments(type) & ~attachment;
+        }
 
         public int SupplyCount(SupplyType type) => _supplies.TryGetValue(type, out int count) ? Mathf.Max(0, count) : 0;
 
@@ -105,6 +118,7 @@ namespace _Project.Develop.Runtime.Meta.Features.Player
         public void WriteTo(PlayerData data)
         {
             data.Attachments = new Dictionary<WeaponType, WeaponAttachments>(_attachments);
+            data.OwnedAttachments = new Dictionary<WeaponType, WeaponAttachments>(_ownedAttachments);
             data.Supplies = new Dictionary<SupplyType, int>(_supplies);
             data.Health = _health;
             data.SelectedWeaponType = _selectedWeaponType;
@@ -116,6 +130,10 @@ namespace _Project.Develop.Runtime.Meta.Features.Player
         public void ReadFrom(PlayerData data)
         {
             _attachments = new Dictionary<WeaponType, WeaponAttachments>(data.Attachments ?? new());
+            _ownedAttachments = new Dictionary<WeaponType, WeaponAttachments>(data.OwnedAttachments ?? new());
+            // Legacy saves stored only installed modules. Preserve ownership automatically.
+            foreach (var pair in _attachments)
+                _ownedAttachments[pair.Key] = GetOwnedAttachments(pair.Key);
             _supplies = new Dictionary<SupplyType, int>(data.Supplies ?? new());
             if (data.AmmoByWeapon == null)
             {

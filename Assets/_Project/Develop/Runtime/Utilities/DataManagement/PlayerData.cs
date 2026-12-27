@@ -9,6 +9,7 @@ namespace _Project.Develop.Runtime.Utilities.DataManagement
     {
         public Dictionary<CurrencyTypes, int> WalletData;
         public Dictionary<WeaponType, WeaponAttachments> Attachments = new();
+        public Dictionary<WeaponType, WeaponAttachments> OwnedAttachments = new();
         public Dictionary<SupplyType, int> Supplies = new();
         public int Health;
         public WeaponType SelectedWeaponType;

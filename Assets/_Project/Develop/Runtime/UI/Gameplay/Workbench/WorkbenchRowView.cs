@@ -22,6 +22,8 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
 
         public void Display(string label, string detail, Sprite sprite, bool selected)
         {
+            WorkbenchView.PixelText(title, 11);
+            WorkbenchView.PixelText(subtitle, 11);
             title.text = label;
             subtitle.text = detail;
             icon.sprite = sprite;

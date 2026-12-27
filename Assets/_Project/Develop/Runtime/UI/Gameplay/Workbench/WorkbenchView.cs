@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using _Project.Develop.Runtime.UI.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using T = _Project.Develop.Runtime.UI.Gameplay.Exo404Theme;
 
 namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
 {
@@ -66,6 +67,10 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
         private readonly List<ActionRow> _offerRows = new(6);
         private Text _actionHeading;
         private bool _monitor;
+        private RawImage _modelImage;
+        private WorkbenchModelPreview _modelPreview;
+        private Material _screenGlass;
+        private int _hoveredOffer = -1;
         private static readonly Color Ink = new(.93f, .87f, .71f, 1f);
         private static readonly Color Muted = new(.67f, .64f, .53f, 1f);
         private static readonly Color Gold = new(1f, .75f, .37f, 1f);
@@ -74,6 +79,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
         public event Action<bool> TabSelected;
         public event Action<int> ItemSelected;
         public event Action<int> ActionClicked;
+        public event Action<int> ActionHovered;
         public event Action Closed;
 
         private void Awake()
@@ -85,13 +91,16 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             suppliesLabel.text = WorkbenchText.Supplies;
             magazineCapacityLabel.text = WorkbenchText.MagazineCapacity;
             maximumSpreadLabel.text = WorkbenchText.MaximumSpread;
-            closeLabel.text = WorkbenchText.Close;
+            closeLabel.text = WorkbenchText.Close.Replace("   ", " ");
 
             weaponsTab.onClick.AddListener(() => TabSelected?.Invoke(false));
             suppliesTab.onClick.AddListener(() => TabSelected?.Invoke(true));
             close.onClick.AddListener(() => Closed?.Invoke());
 
             _monitor = !Mathf.Approximately(((RectTransform)actions[0].button.transform).sizeDelta.x, 0f);
+            ApplyPixelTypography();
+            CreateModelPreview();
+            AddScreenGlass();
             var parent = (RectTransform)actions[0].button.transform.parent;
             _actionHeading = NewText(actions[0].label, parent, "Offer heading");
             _actionHeading.fontSize = _monitor ? 17 : 23;
@@ -99,11 +108,130 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             _actionHeading.color = Gold;
             _actionHeading.alignment = TextAnchor.MiddleLeft;
             PlaceHeading(_actionHeading.rectTransform);
+            PixelText(_actionHeading, _monitor ? 12 : 18);
 
             foreach (var row in actions)
                 RegisterOfferRow(row);
         }
 
+        private static readonly Dictionary<_Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponsType.WeaponType, Sprite> _weaponIcons = new();
+        internal static Sprite WeaponIcon(_Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponsType.WeaponType type, Sprite fallback)
+        {
+            if (_weaponIcons.TryGetValue(type,out var icon) && icon) return icon;
+            string name=type switch
+            {
+                _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponsType.WeaponType.Usp => "Iskra",
+                _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponsType.WeaponType.Ak74 => "Rezon",
+                _Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponsType.WeaponType.Shotgun => "Prolom",
+                _ => null
+            };
+            var tex=name==null?null:Resources.Load<Texture2D>("EXO404/Workbench_"+name);
+            if(!tex) return T.WeaponIcon(type,fallback);
+            icon=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+            icon.name="Workbench profile "+name;
+            _weaponIcons[type]=icon;
+            return icon;
+        }
+        private static Font _pixelFont;
+        internal static Font PixelFont => _pixelFont ? _pixelFont :
+            (_pixelFont = Resources.Load<Font>("EXO404/PressStart2P-Regular") ?? T.Fallback);
+
+        internal static void PixelText(Text t, int maxSize, int minSize = 8)
+        {
+            if (!t) return;
+            t.font = PixelFont;
+            t.fontStyle = FontStyle.Normal;
+            t.fontSize = maxSize;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = Mathf.Min(minSize, maxSize);
+            t.resizeTextMaxSize = maxSize;
+            t.raycastTarget = false;
+        }
+
+        private void ApplyPixelTypography()
+        {
+            if (!_monitor) return;
+            PixelText(headingLabel, 23);
+            PixelText(weaponsLabel, 13);
+            PixelText(suppliesLabel, 12);
+            PixelText(magazineCapacityLabel, 11);
+            PixelText(maximumSpreadLabel, 11);
+            PixelText(closeLabel, 12);
+            PixelText(balance, 16);
+            PixelText(category, 13);
+            PixelText(title, 21);
+            PixelText(details, 12);
+            foreach (var stat in stats) PixelText(stat.value, 20);
+        }
+
+        private static Font _awFont;
+        internal static Font AwFont => _awFont ? _awFont : (_awFont = Resources.Load<Font>("EXO404/RobotoCondensed-Regular") ?? T.Label);
+        internal static readonly Color Slate = new Color(.20f,.23f,.075f,.70f);
+        internal static readonly Color ActiveSlate = new Color(.33f,.34f,.11f,.88f);
+        internal static readonly Color Rule = new Color(.58f,.57f,.22f,.75f);
+        internal static readonly Color Highlight = new Color(.94f,.89f,.43f,1f);
+        internal static void FitAw(Text t, int size, Color color, TextAnchor align = TextAnchor.MiddleLeft)
+        {
+            T.Fit(t,size,color,align);
+            t.font=AwFont;
+        }
+        internal static void Frame(Transform parent, Color color)
+        {
+            foreach(Transform child in parent)
+                if (child.name.EndsWith("rule",StringComparison.OrdinalIgnoreCase) && child.TryGetComponent<Image>(out var image))
+                    image.color=color;
+        }
+        private void CreateModelPreview()
+        {
+            var go=new GameObject("Interactive weapon model",typeof(RectTransform),typeof(RawImage),typeof(WorkbenchModelPreview));
+            go.layer=preview.gameObject.layer;
+            var r=(RectTransform)go.transform;
+            r.SetParent(preview.transform.parent,false);
+            r.SetSiblingIndex(preview.transform.GetSiblingIndex()+1);
+            r.anchorMin=preview.rectTransform.anchorMin;r.anchorMax=preview.rectTransform.anchorMax;
+            r.pivot=preview.rectTransform.pivot;r.sizeDelta=preview.rectTransform.sizeDelta;r.anchoredPosition=preview.rectTransform.anchoredPosition;
+            if(_monitor) SetBox(r,8,-154,336,280);
+            _modelImage=go.GetComponent<RawImage>();
+            _modelImage.raycastTarget=true;
+            _modelPreview=go.GetComponent<WorkbenchModelPreview>();
+            go.SetActive(false);
+        }
+
+        public void SetWeaponPreview(_Project.Develop.Runtime.Gameplay.Features.Main.Weapon.WeaponsType.WeaponType type, WeaponAttachments installed)
+        {
+            _modelPreview.SetWeapon(type,installed);
+            bool ready=_modelPreview.Ready;
+            _modelImage.gameObject.SetActive(ready);
+            preview.enabled=!ready;
+        }
+        public void SetAttachmentHover(WeaponAttachments slot) => _modelPreview?.SetHover(slot);
+
+
+        // The serialized monitor frame, original fonts, grid and rings remain intact.
+        // Add a very soft glass/scanline layer above the content, never above the world.
+        private void AddScreenGlass()
+        {
+            if (!_monitor) return;
+            RawImage grid = null;
+            foreach (var raw in GetComponentsInChildren<RawImage>(true))
+                if (raw.name == "CRT grid") { grid = raw; break; }
+            if (!grid || !grid.material || !grid.material.HasProperty("_Pattern")) return;
+            var glass = Instantiate(grid, grid.transform.parent);
+            glass.name = "Monitor glass";
+            glass.transform.SetAsLastSibling();
+            glass.raycastTarget = false;
+            glass.color = Color.white;
+            _screenGlass = new Material(grid.material);
+            _screenGlass.SetFloat("_Pattern", 4f);
+            glass.material = _screenGlass;
+        }
+
+        private void OnDestroy()
+        {
+            if (_screenGlass) Destroy(_screenGlass);
+        }
         public void SetVisible(bool visible) => gameObject.SetActive(visible);
 
         public void SetInteractive(bool interactive)
@@ -117,7 +245,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
 
         private void Update()
         {
-            if (hologramMaterial == null || preview.material != hologramMaterial)
+            if (!preview.enabled || hologramMaterial == null || preview.material != hologramMaterial)
                 return;
 
             float phase = Time.unscaledTime;
@@ -129,9 +257,11 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
         public void SetCatalog(bool supplies, int count, int metal)
         {
             _showSupplies = supplies;
+            _hoveredOffer = -1;
+            SetAttachmentHover(WeaponAttachments.None);
             weaponsTab.interactable = supplies;
             suppliesTab.interactable = !supplies;
-            balance.text = string.Format(WorkbenchText.Balance, metal);
+            balance.text = string.Format(WorkbenchText.Balance, metal).Replace("   ", " ");
 
             while (_rows.Count < count)
             {
@@ -167,6 +297,8 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             category.text = group;
             title.text = name;
             preview.sprite = icon;
+            preview.enabled = true;
+            if (!showStats && _modelImage) _modelImage.gameObject.SetActive(false);
             if (hologramMaterial != null)
             {
                 preview.material = showStats ? hologramMaterial : null;
@@ -174,7 +306,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
                 preview.rectTransform.anchoredPosition = _previewRestPosition;
                 preview.rectTransform.localRotation = Quaternion.identity;
             }
-            details.text = description;
+            details.text = description.Replace("   ", " ");
 
             statsPanel.SetActive(showStats);
         }
@@ -187,7 +319,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
 
         public void SetActionHeading(string label) => _actionHeading.text = label;
 
-        public void SetAction(int index, string caption, string effect, string status, bool available, bool installed)
+        internal void SetAction(int index, string caption, string effect, string status, bool available, bool installed, Insignia symbol)
         {
             while (index >= _offerRows.Count)
             {
@@ -213,10 +345,16 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             item.label.text = caption;
             item.label.color = available || installed ? Ink : Muted;
             item.effect.text = effect;
-            item.effect.color = installed ? Installed : Muted;
+            item.effect.color = Muted;
             item.status.text = status;
             item.status.color = installed ? Installed : available ? Gold : Muted;
             item.line.color = installed ? Installed : available ? Gold : new Color(.27f,.25f,.19f,.8f);
+            if (_monitor)
+            {
+                FitOfferText(item.label, 12, 8, false);
+                FitOfferText(item.effect, 10, 8, true);
+                FitOfferText(item.status, 12, 8, status.Contains("\n"));
+            }
         }
 
         public void SetActionCount(int count)
@@ -241,10 +379,13 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             if (_monitor)
             {
                 SetBox(rt, 366f, -216f - index * 48f, 328f, 44f);
-                SetBox(item.label.rectTransform, 12f, -1f, 211f, 23f);
-                SetBox(item.effect.rectTransform, 12f, -22f, 210f, 19f);
-                SetBox(item.status.rectTransform, 226f, -2f, 92f, 39f);
-                SetBox(item.line.rectTransform, 1f, -3f, 3f, 38f);
+                SetBox(item.label.rectTransform, 12f, -3f, 205f, 15f);
+                SetBox(item.effect.rectTransform, 12f, -19f, 205f, 22f);
+                SetBox(item.status.rectTransform, 224f, -4f, 96f, 36f);
+                SetBox(item.line.rectTransform, 1f, -3f, 2f, 38f);
+                // The prefab was authored for 59-pixel cards: resize all four rules
+                // and the hover fill together with the actual 44-pixel row.
+                ResizeOfferFrame(rt, 328f, 44f);
             }
             else
             {
@@ -265,6 +406,12 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             item.status.horizontalOverflow = HorizontalWrapMode.Overflow;
             item.status.verticalOverflow = VerticalWrapMode.Overflow;
             item.label.raycastTarget = item.effect.raycastTarget = item.status.raycastTarget = false;
+            if (_monitor)
+            {
+                PixelText(item.label, 14);
+                PixelText(item.effect, 10);
+                PixelText(item.status, 12);
+            }
 
             var colors = item.button.colors;
             colors.normalColor = new Color(.86f, .82f, .71f, 1f);
@@ -274,7 +421,54 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Workbench
             colors.disabledColor = new Color(.57f, .55f, .48f, .83f);
             item.button.colors = colors;
             item.button.onClick.AddListener(() => ActionClicked?.Invoke(index));
+            var hover = item.button.GetComponent<WorkbenchOfferHover>() ?? item.button.gameObject.AddComponent<WorkbenchOfferHover>();
+            hover.Changed = entered =>
+            {
+                if (entered) { _hoveredOffer = index; ActionHovered?.Invoke(index); }
+                else if (_hoveredOffer == index) { _hoveredOffer = -1; ActionHovered?.Invoke(-1); }
+            };
             _offerRows.Add(item);
+        }
+
+        private static void FitOfferText(Text text, int upper, int lower, bool wrap)
+        {
+            text.resizeTextForBestFit = false;
+            text.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            var size = text.rectTransform.rect.size;
+            var settings = text.GetGenerationSettings(size);
+            settings.resizeTextForBestFit = false;
+            settings.horizontalOverflow = text.horizontalOverflow;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            for (int n = upper; n >= lower; n--)
+            {
+                settings.fontSize = n;
+                float width = text.cachedTextGeneratorForLayout.GetPreferredWidth(text.text, settings) / text.pixelsPerUnit;
+                float height = text.cachedTextGeneratorForLayout.GetPreferredHeight(text.text, settings) / text.pixelsPerUnit;
+                if ((wrap || width <= size.x - 1f) && height <= size.y + 1f || n == lower)
+                {
+                    text.fontSize = n;
+                    break;
+                }
+            }
+        }
+
+        private static void ResizeOfferFrame(RectTransform root, float width, float height)
+        {
+            var names = new[] { "Interaction highlight", "Top rule", "Left rule", "Bottom rule", "Right rule" };
+            var boxes = new[] { new Vector4(0,0,width,height), new Vector4(0,0,width,1), new Vector4(0,0,1,height),
+                new Vector4(0,-height+1,width,1), new Vector4(width-1,0,1,height) };
+            for (int i=0;i<names.Length;i++)
+                if (root.Find(names[i]) is RectTransform rect)
+                {
+                    var q=boxes[i];
+                    SetBox(rect,q.x,q.y,q.z,q.w);
+                    if (i>0 && rect.TryGetComponent<Image>(out var image))
+                    {
+                        image.color = new Color(.58f,.57f,.22f,.40f);
+                        image.raycastTarget=false;
+                    }
+                }
         }
 
         private void PlaceHeading(RectTransform r)

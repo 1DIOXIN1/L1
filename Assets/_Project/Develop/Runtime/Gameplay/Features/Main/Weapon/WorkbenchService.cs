@@ -10,15 +10,19 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 {
     public enum WorkbenchAction { Weapon, Magazine, Suppressor, Ammo, Sight, Grip, Stock }
 
+    public enum AttachmentOfferMode { Purchase, Equip, Remove }
+
     public readonly struct WorkbenchOffer
     {
-        public WorkbenchOffer(int price, string status = null)
+        public WorkbenchOffer(int price, string status = null, AttachmentOfferMode mode = AttachmentOfferMode.Purchase)
         {
             Price = price;
             Status = status;
+            Mode = mode;
         }
 
         public int Price { get; }
+        public AttachmentOfferMode Mode { get; }
         public string Status { get; }
         public bool Available => Status == null;
     }
@@ -45,6 +49,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
         private WeaponInventory Inventory => _player.Combat.Weapons;
 
+        public void CapturePlayerState() => _state.CaptureFrom(_player, Inventory);
         public int Metal => _wallet.GetCurrency(CurrencyTypes.Metal).Value;
 
         public bool Owns(WorkbenchWeapon entry) => Inventory.Contains(entry.Type);
@@ -77,8 +82,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             var part = entry.FindAttachment(GetSlot(action));
             if (part == null)
                 return new WorkbenchOffer(0, "Несовместимо");
-            return (Attachments(entry) & part.slot) != 0
-                ? new WorkbenchOffer(0, WorkbenchText.Installed) : QuotePrice(part.price);
+            if ((Attachments(entry) & part.slot) != 0)
+                return new WorkbenchOffer(0, mode: AttachmentOfferMode.Remove);
+            if ((_state.GetOwnedAttachments(entry.Type) & part.slot) != 0)
+                return new WorkbenchOffer(0, mode: AttachmentOfferMode.Equip);
+            return QuotePrice(part.price);
         }
 
         public static WorkbenchAction ActionFor(WeaponAttachments slot) => slot switch
@@ -125,14 +133,22 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
                     weapon.SetReserveAmmo(weapon.ReserveAmmo + AmmoQuantity(entry));
                 else
                 {
-                    _state.Install(entry.Type, GetSlot(action));
+                    var slot = GetSlot(action);
+                    if (offer.Mode == AttachmentOfferMode.Remove)
+                        _state.Uninstall(entry.Type, slot);
+                    else
+                        _state.Install(entry.Type, slot);
 
+                    int previousAmmo = weapon.Ammo;
                     WeaponAttachments installed = Attachments(entry);
                     weapon.SetModifiers(entry, installed);
+                    // Changing magazine capacity must not silently consume loaded ammunition.
+                    int overflow = Mathf.Max(0, previousAmmo - weapon.Ammo);
+                    if (overflow > 0) weapon.SetReserveAmmo(weapon.ReserveAmmo + overflow);
                 }
             }
 
-            _wallet.Spend(CurrencyTypes.Metal, offer.Price);
+            if (offer.Price > 0) _wallet.Spend(CurrencyTypes.Metal, offer.Price);
             return true;
         }
 

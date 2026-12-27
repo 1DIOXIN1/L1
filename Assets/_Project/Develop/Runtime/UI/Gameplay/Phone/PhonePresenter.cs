@@ -91,6 +91,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Phone
             _isOpen = true;
             _view.SetVisible(true);
             _input.SetContext(InputContext.Phone);
+            if (_view.IsLandscape) OnMapClicked();
             if (_model != null) _model.Open();
 
             Cursor.visible = true;
@@ -120,12 +121,14 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Phone
         {
             _view.ShowTab(PhoneTab.Map);
             _mapPresenter.Show();
+            _view.RefreshMapStyle();
         }
 
         private void OnQuestsClicked()
         {
             _view.ShowTab(PhoneTab.Quests);
             _questsPresenter.Show();
+            _view.RefreshQuestStyle();
         }
 
         private void OnMessageClicked()
@@ -134,3 +137,4 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Phone
         }
     }
 }
+

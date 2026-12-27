@@ -65,7 +65,7 @@ Shader "REMNANT/UI/Workbench Monitor"
                 if (_Pattern < 0.5)
                 {
                     float edge = GlassEdge(uv);
-                    clip(edge - 0.75);
+                    if (_Pattern < 4.5) clip(edge - 0.75);
                     float2 gridPosition = uv * float2(1133, 609);
                     float grid = max(GridLine(gridPosition.x, 21), GridLine(gridPosition.y, 21));
                     float major = max(GridLine(gridPosition.x, 105), GridLine(gridPosition.y, 105));
@@ -77,6 +77,27 @@ Shader "REMNANT/UI/Workbench Monitor"
                     return fixed4(i.color.rgb * (glow + rim * 0.52), 1);
                 }
 
+                if (_Pattern > 4.5 && _Pattern < 5.5)
+                {
+                    float2 pixel = uv * float2(1024, 616);
+                    float grid = max(GridLine(pixel.x, 21), GridLine(pixel.y, 21));
+                    float major = max(GridLine(pixel.x, 105), GridLine(pixel.y, 105));
+                    float drift = pow(saturate(1 - abs(uv.y - frac(time * 0.105)) * 17), 2);
+                    return fixed4(i.color.rgb * (0.13 + grid*0.055 + major*0.04 + drift*0.025), 1);
+                }
+
+                if (_Pattern > 3.5)
+                {
+                    float edge = GlassEdge(uv);
+                    if (_Pattern < 4.5) clip(edge - 0.75);
+                    float2 pixel = uv * float2(1133, 609);
+                    float stripe = 0.5 + 0.5 * cos(pixel.y * 1.57);
+                    float scan = exp(-pow(abs(uv.y - frac(time * 0.12)) * 30, 2));
+                    float glass = pow(saturate(1 - min(uv.x, 1 - uv.x) * 2), 3);
+                    // Translucent dark scan stripes with a restrained warm moving reflection.
+                    float alpha = 0.055 * stripe + 0.035 * glass + 0.042 * scan;
+                    return fixed4(lerp(float3(0.025,0.036,0.025),float3(0.75,0.68,0.27),scan), alpha);
+                }
                 if (_Pattern > 2.5)
                     return fixed4(i.color.rgb, tex2D(_MainTex, uv).a * i.color.a);
 

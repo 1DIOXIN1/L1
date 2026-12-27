@@ -24,6 +24,16 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Arsenal
 
         private int _hoveredIndex = -1;
         private WeaponType? _equippedType;
+        private Text _exoCode,_exoName,_exoAmmo,_exoCaption;
+        private bool _opening;
+        private void Update()
+        {
+            if (_opening && canvasGroup != null)
+            {
+                canvasGroup.alpha=Mathf.MoveTowards(canvasGroup.alpha,1f,Time.unscaledDeltaTime*8f);
+                if(canvasGroup.alpha>=1f)_opening=false;
+            }
+        }
 
         public bool HasHoveredWeapon => _hoveredIndex >= 0 && _hoveredIndex < _weapons.Count;
         public IWeapon HoveredWeapon => _weapons[_hoveredIndex];
@@ -41,7 +51,8 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Arsenal
         {
             if (canvasGroup != null)
             {
-                canvasGroup.alpha = visible ? 1f : 0f;
+                canvasGroup.alpha = 0f;
+                _opening=visible;
                 canvasGroup.blocksRaycasts = visible;
                 canvasGroup.interactable = visible;
             }
@@ -77,7 +88,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Arsenal
                 segment.gameObject.SetActive(true);
                 segment.name = $"Segment_{i}";
                 segment.Weapon = _weapons[i];
-                segment.ApplyLayout(fill, i * step, visualConfig.IconDistance, visualConfig.IconSize);
+                segment.ApplyLayout(fill, i * step, visualConfig.IconDistance, visualConfig.IconSize, (visualConfig.CenterSize*.5f+6f)/(visualConfig.WheelSize*.5f));
 
                 if (segment.Background != null)
                 {
@@ -88,8 +99,8 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Arsenal
 
                 if (segment.Icon != null)
                 {
-                    segment.Icon.sprite = _weapons[i].HudIconActive;
-                    segment.Icon.enabled = _weapons[i].HudIconActive != null;
+                    segment.Icon.sprite = Exo404Theme.WeaponIcon(_weapons[i].Type, _weapons[i].HudIconActive);
+                    segment.Icon.enabled = segment.Icon.sprite != null;
                 }
 
                 _segments.Add(segment);
@@ -149,6 +160,17 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Arsenal
                 centerBackground.color = visualConfig.CenterBackgroundColor;
                 if (visualConfig.SegmentSprite != null)
                     centerBackground.sprite = visualConfig.SegmentSprite;
+                if (_exoCode == null)
+                {
+                    var r=centerBackground.rectTransform;
+                    float size=visualConfig.CenterSize;
+                    _exoCode=Exo404Theme.TextAt(r,"EXO center index","",0,23,size,20,15,true,Exo404Theme.Dim,TextAnchor.MiddleCenter);
+                    _exoName=Exo404Theme.TextAt(r,"EXO center name","",0,47,size,23,20,false,Exo404Theme.White,TextAnchor.MiddleCenter);
+                    _exoAmmo=Exo404Theme.TextAt(r,"EXO center ammo","",0,75,size,53,55,true,Exo404Theme.White,TextAnchor.MiddleCenter);
+                    _exoCaption=Exo404Theme.TextAt(r,"EXO center caption","\u0412 \u041c\u0410\u0413\u0410\u0417\u0418\u041d\u0415",0,133,size,21,11,false,Exo404Theme.Dim,TextAnchor.MiddleCenter);
+                    if (weaponNameText != null) weaponNameText.enabled=false;
+                    if (ammoText != null) ammoText.enabled=false;
+                }
             }
         }
 
@@ -172,6 +194,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Arsenal
                                 segment.Weapon != null &&
                                 segment.Weapon.Type == _equippedType.Value;
 
+                segment.SetExoState(hovered,equipped);
                 if (segment.Background != null)
                 {
                     if (hovered)
@@ -192,15 +215,24 @@ namespace _Project.Develop.Runtime.UI.Gameplay.Arsenal
                     weaponNameText.text = string.Empty;
                 if (ammoText != null)
                     ammoText.text = string.Empty;
+                if(_exoCode != null){_exoCode.text=_exoName.text=_exoAmmo.text=string.Empty;}
                 return;
             }
 
             IWeapon weapon = _weapons[_hoveredIndex];
 
             if (weaponNameText != null)
-                weaponNameText.text = weapon.Type == WeaponType.Shotgun ? "Shotgun" : weapon.Type.ToString();
+                weaponNameText.text = WeaponHudPresenter.DisplayName(weapon.Type);
             if (ammoText != null)
                 ammoText.text = weapon.Ammo.ToString();
+            if (_exoCode != null)
+            {
+                string display=WeaponHudPresenter.DisplayName(weapon.Type);
+                int split=display.IndexOf(' ');
+                _exoCode.text=split>0?display.Substring(0,split):string.Empty;
+                _exoName.text=(split>0?display.Substring(split+1).Trim('\u00ab','\u00bb',' '):display).ToUpperInvariant();
+                _exoAmmo.text=weapon.Ammo.ToString();
+            }
         }
 
         private void ClearSegments()

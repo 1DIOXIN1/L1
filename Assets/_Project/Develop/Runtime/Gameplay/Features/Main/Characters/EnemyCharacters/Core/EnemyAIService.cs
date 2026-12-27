@@ -92,7 +92,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 if (distance > _config.InfiltrationSpreadRadius)
                     continue;
 
-                enemy.EnterInfiltrationAsAlarmResponder(alarmSourcePosition);
+                // Range is measured from the sender. Transmit the last sighting, not the sender's position.
+                enemy.EnterInfiltrationAsAlarmResponder(source.Context.HasLastKnownPlayerPosition
+                    ? source.Context.LastKnownPlayerPosition : alarmSourcePosition);
             }
         }
     }

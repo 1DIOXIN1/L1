@@ -72,7 +72,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 context.IsAlarmResponder = false;
                 context.IsSpotter = true;
                 context.SpotterTimer = 0f;
-                context.AlarmSpreadTriggered = false;
+                // An ally's report must not cascade through the whole level.
+                context.AlarmSpreadTriggered = true;
                 context.IsSearchingLastKnown = false;
                 context.Awareness.ForceAlerted();
                 RememberPlayerPosition(context, context.Player.position);
@@ -104,7 +105,15 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             agent.isStopped = false;
             agent.speed = context.Preset.ChaseSpeed;
             agent.stoppingDistance = SearchStoppingDistance;
-            agent.SetDestination(context.LastKnownPlayerPosition);
+            if (!agent.pathPending && (!agent.hasPath ||
+                (agent.destination - context.LastKnownPlayerPosition).sqrMagnitude > .16f))
+            {
+                if (!agent.SetDestination(context.LastKnownPlayerPosition))
+                {
+                    ReturnToPatrol(context);
+                    return;
+                }
+            }
 
             Vector3 toTarget = context.LastKnownPlayerPosition - context.Enemy.transform.position;
             toTarget.y = 0f;
@@ -124,9 +133,6 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         private static void TickSpotterAlarm(EnemyContext context, float deltaTime)
         {
             if (context.IsSpotter == false || context.AlarmSpreadTriggered)
-                return;
-
-            if (context.Enemy.CanSeePlayer() == false)
                 return;
 
             context.SpotterTimer += deltaTime;
