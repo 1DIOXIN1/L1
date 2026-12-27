@@ -35,6 +35,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Interactables
 
         public IInteractable CurrentFocus => _currentFocus;
 
+        private bool CanInteract =>
+            _input.CurrentContext == InputContext.Gameplay && !_player.IsControlLocked && _player.CurrentHealth > 0;
+
         public void Register(IInteractable interactable)
         {
             if (_interactables.Contains(interactable))
@@ -56,7 +59,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Interactables
         {
             _input.InteractPressed -= OnInteractPressed;
             _interactables.Clear();
-            _currentFocus = null;
+            SetFocus(null);
         }
 
         public void Tick()
@@ -66,7 +69,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Interactables
 
         private IInteractable FindBestInteractable()
         {
-            if (_player.IsControlLocked)
+            if (!CanInteract)
                 return null;
 
             Camera lookCamera = _playerCamera.LookCamera;
@@ -203,7 +206,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Interactables
 
         private void OnInteractPressed()
         {
-            if (_player.IsControlLocked)
+            if (!CanInteract)
                 return;
 
             if (_currentFocus == null || _currentFocus.CanInteract() == false)

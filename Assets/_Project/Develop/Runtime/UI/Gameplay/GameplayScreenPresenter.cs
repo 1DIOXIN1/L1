@@ -68,7 +68,7 @@ namespace _Project.Develop.Runtime.UI.Gameplay
             if (_interactionHintPresenter != null)
                 return;
 
-            _interactionHintPresenter = _presentersFactory.CreateInteractionHintPresenter(playerCamera, interactionService);
+            _interactionHintPresenter = _presentersFactory.CreateInteractionHintPresenter(_view, interactionService);
             _interactionHintPresenter.Initialize();
             _childPresenters.Add(_interactionHintPresenter);
         }
@@ -86,11 +86,6 @@ namespace _Project.Develop.Runtime.UI.Gameplay
                 supplies.Count(SupplyType.Medkit),
                 supplies.Count(SupplyType.EnergyDrink),
                 supplies.Count(SupplyType.EmpGrenade)));
-
-        public void TickInteraction()
-        {
-            _interactionHintPresenter?.Tick();
-        }
 
         public void SetDetectionIconsVisible(bool visible)
         {

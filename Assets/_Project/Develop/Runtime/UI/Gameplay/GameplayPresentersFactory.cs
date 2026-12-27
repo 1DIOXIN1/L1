@@ -135,14 +135,13 @@ namespace _Project.Develop.Runtime.UI.Gameplay
         }
 
         public InteractionHintPresenter CreateInteractionHintPresenter(
-            PlayerCamera playerCamera,
+            GameplayScreenView screenView,
             InteractionService interactionService)
         {
             ViewsFactory views = _container.Resolve<ViewsFactory>();
-            InteractionHintView view = views.Create<InteractionHintView>(ViewIDs.InteractionHint);
-            InteractionHintView workbenchHint = views.Create<InteractionHintView>(ViewIDs.WorkbenchHint);
+            var view = views.Create<InteractionHintView>(ViewIDs.InteractionHint, screenView.transform);
 
-            return new InteractionHintPresenter(interactionService, view, workbenchHint, playerCamera);
+            return new InteractionHintPresenter(interactionService, view, views);
         }
 
         public WeaponArsenalPresenter CreateWeaponArsenalPresenter(GameplayScreenView screenView)

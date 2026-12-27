@@ -81,7 +81,6 @@ namespace _Project.Develop.Runtime.Gameplay.Infrastructure
 
             _glassSurfaces.Tick();
             _interactionService.Tick();
-            _gameplayScreenPresenter.TickInteraction();
         }
 
         private void OnDestroy()
