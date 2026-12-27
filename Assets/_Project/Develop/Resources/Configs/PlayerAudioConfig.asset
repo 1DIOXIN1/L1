@@ -54,6 +54,7 @@ MonoBehaviour:
   shellInserts:
   - {fileID: 8300000, guid: 2aa5d812eed05ca47ae8a895c70a782a, type: 3}
   - {fileID: 8300000, guid: d84a25440fb33ae4292ebcca60d8e084, type: 3}
+  shellGate: {fileID: 8300000, guid: 80a4471e380ea914599b7e2b5bbf8edc, type: 3}
   shellLock: {fileID: 8300000, guid: 45e19f8831d66144da2434774fff0797, type: 3}
   draw: {fileID: 8300000, guid: 3e4f105d5d7130c47ad437b1e0d0aee4, type: 3}
   metalHits:
@@ -90,10 +91,10 @@ MonoBehaviour:
   <PistolVolume>k__BackingField: 0.61
   <ZapVolume>k__BackingField: 0.68
   <ReloadVolume>k__BackingField: 0.57
-  <JumpVolume>k__BackingField: 0.85
-  <LandingVolume>k__BackingField: 0.8
+  <JumpVolume>k__BackingField: 0.4
+  <LandingVolume>k__BackingField: 0.43
   <StepDistance>k__BackingField: 1.9
-  <StepVolume>k__BackingField: 0.85
-  <CrouchVolume>k__BackingField: 0.3825
+  <StepVolume>k__BackingField: 0.4
+  <CrouchVolume>k__BackingField: 0.18
   <SlideVolume>k__BackingField: 0.55
   <ShotVolume>k__BackingField: 0.79

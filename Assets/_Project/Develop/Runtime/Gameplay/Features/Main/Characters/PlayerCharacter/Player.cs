@@ -31,6 +31,19 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         public Animator Animator => animator;
         public CharacterController CharacterController => characterController;
         public PlayerCombatController Combat => _combat;
+        private bool _usingSupply;
+        private bool _waitForShootRelease;
+        public bool UsingSupply
+        {
+            get => _usingSupply;
+            internal set
+            {
+                if (_usingSupply && !value)
+                    _waitForShootRelease = _input.IsShootHeld;
+                _usingSupply = value;
+            }
+        }
+        public bool HasStimulant => _motor.HasStimulant;
         public float Stamina => _motor?.Stamina ?? 0f;
         public float MaxStamina => _motor?.MaxStamina ?? 0f;
         public bool IsSliding => _motor != null && _motor.IsSliding;
@@ -111,7 +124,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             if (!IsDead)
                 _audio.Tick(deltaTime);
 
-            _combat.Tick(deltaTime, !IsDead && !IsSprinting && _input.IsShootHeld);
+            if (!_input.IsShootHeld) _waitForShootRelease = false;
+            _combat.Tick(deltaTime, !_waitForShootRelease && !UsingSupply && !IsDead && !IsSprinting && _input.IsShootHeld);
         }
 
         private void OnDestroy()
@@ -172,12 +186,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             if (_controlMode == PlayerControlMode.Locked)
                 return;
 
-            if (!IsDead && !IsSprinting) _combat.OnShootPressed();
+            if (UsingSupply || IsDead || IsSprinting) return;
+            _waitForShootRelease = false;
+            _combat.OnShootPressed();
         }
 
         private void OnToggleStunGun()
         {
-            if (!IsControlLocked && !IsDead)
+            if (!UsingSupply && !IsControlLocked && !IsDead)
                 _combat.Weapons.ToggleStunGun();
         }
 
@@ -186,7 +202,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             if (_controlMode == PlayerControlMode.Locked)
                 return;
 
-            _combat.Reload();
+            if (!UsingSupply) _combat.Reload();
         }
 
         private void OnUseGadget()

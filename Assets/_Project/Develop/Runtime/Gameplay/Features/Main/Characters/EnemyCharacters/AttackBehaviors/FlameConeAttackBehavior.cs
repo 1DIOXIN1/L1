@@ -112,12 +112,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
             if (isActive)
             {
+                _enemy.Sounds?.Engage();
                 _presentation.NotifyAttackStarted();
                 AlignFlameToShotDirection();
                 _flameParticlesInstance?.Play(true);
             }
             else
             {
+                _enemy.Sounds?.EndAttack();
                 _presentation.NotifyAttackStopped();
                 _flameParticlesInstance?.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             }

@@ -26,6 +26,7 @@ namespace _Project.Develop.Runtime.Gameplay.Infrastructure
         [SerializeField] private PlayerSpawnPoint playerSpawnPoint;
         [SerializeField] private EnemySpawnRegistry enemySpawnRegistry;
         [SerializeField] private InteractableRegistry interactableRegistry;
+        [SerializeField] private MetalDetector metalDetector;
 
         private GlassSurfaces _glassSurfaces;
         private DIContainer _container;
@@ -111,7 +112,10 @@ namespace _Project.Develop.Runtime.Gameplay.Infrastructure
             Player player = charactersFactory.CreatePlayer(playerSpawnPoint);
             PlayerCamera playerCamera = charactersFactory.PlayerCamera;
 
-            _glassSurfaces = new GlassSurfaces(player, _container.Resolve<NoiseService>(), _container.Resolve<DamageableRegistry>());
+            NoiseService noise = _container.Resolve<NoiseService>();
+            _glassSurfaces = new GlassSurfaces(player, noise, _container.Resolve<DamageableRegistry>());
+            if (metalDetector != null)
+                metalDetector.Initialize(player, noise);
 
             WireInteractions(player, playerCamera);
             _gameplayScreenPresenter.AttachPlayer(player, playerCamera, _interactionService);

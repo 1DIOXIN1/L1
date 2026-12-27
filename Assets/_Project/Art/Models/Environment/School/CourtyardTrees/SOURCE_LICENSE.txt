@@ -1,0 +1,4 @@
+Shapespark low-poly exterior plants kit, CC0 1.0.
+Source: https://github.com/shapespark/shapespark-assets/tree/main/shapespark-low-poly-plants-kit
+Original model and texture files verified against Git LFS SHA-256 pointers.
+Adapted: isolated 12 tree models, reset roots, warmed the foliage palette while preserving alpha.

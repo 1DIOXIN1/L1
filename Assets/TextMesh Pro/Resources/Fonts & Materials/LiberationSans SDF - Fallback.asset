@@ -212,10 +212,29 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
+  - m_Index: 975
+    m_Metrics:
+      m_Width: 59
+      m_Height: 61
+      m_HorizontalBearingX: 4
+      m_HorizontalBearingY: 60
+      m_HorizontalAdvance: 67
+    m_GlyphRect:
+      m_X: 10
+      m_Y: 88
+      m_Width: 59
+      m_Height: 61
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
   m_CharacterTable:
   - m_ElementType: 1
     m_Unicode: 1055
     m_GlyphIndex: 976
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 1054
+    m_GlyphIndex: 975
     m_Scale: 1
   m_AtlasTextures:
   - {fileID: 28268798066460806}
@@ -227,14 +246,22 @@ MonoBehaviour:
     m_Y: 0
     m_Width: 67
     m_Height: 78
-  m_FreeGlyphRects:
   - m_X: 0
     m_Y: 78
+    m_Width: 78
+    m_Height: 80
+  m_FreeGlyphRects:
+  - m_X: 0
+    m_Y: 158
     m_Width: 511
-    m_Height: 433
+    m_Height: 353
   - m_X: 67
     m_Y: 0
     m_Width: 444
+    m_Height: 78
+  - m_X: 78
+    m_Y: 0
+    m_Width: 433
     m_Height: 511
   m_fontInfo:
     Name: Liberation Sans

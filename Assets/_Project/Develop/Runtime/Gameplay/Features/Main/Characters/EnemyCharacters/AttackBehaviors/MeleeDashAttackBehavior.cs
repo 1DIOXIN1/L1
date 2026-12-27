@@ -94,6 +94,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             _animFireTimeout = 0f;
             _isDashing = false;
             _awaitingAnimFire = false;
+            _enemy.Sounds?.EndAttack();
             _presentation.NotifyAttackStopped();
             _enemy.Context.Agent.speed = _enemy.Context.Preset.ChaseSpeed;
             _enemy.StopAgent();
@@ -105,6 +106,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 return;
 
             _awaitingAnimFire = false;
+            _enemy.Sounds?.Cut();
             _enemy.MarkAttackSurface(_config.AttackRange, false);
             OverlapShoot.Shoot(
                 _enemy.GetAttackOrigin(),
@@ -119,6 +121,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         private void BeginMeleeAttack()
         {
             _presentation.NotifyAttackStarted();
+            _enemy.Sounds?.Charge();
             _awaitingAnimFire = true;
             _animFireTimeout = _config.AnimFireTimeout;
         }
@@ -128,6 +131,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_enemy.Context.Player == null)
                 return;
 
+            _enemy.Sounds?.Rush();
             _isDashing = true;
             _dashCooldown = _config.DashCooldown;
             _presentation.NotifyAttackStarted();

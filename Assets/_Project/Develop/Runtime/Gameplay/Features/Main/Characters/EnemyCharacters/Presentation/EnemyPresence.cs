@@ -25,7 +25,9 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         private Vector3 _bodyPosition;
         private bool _posed;
         private float _scan, _bank, _speed, _lastYaw;
-        private float _lift, _liftVelocity, _groundCorrection, _nextFloorSample, _acceleration, _stride;
+        private float _lift, _liftVelocity, _groundCorrection, _nextFloorSample, _acceleration;
+        private Quaternion _chefRotation;
+        private bool _chefRolling;
         private float _nextSteam, _steamEnd, _nextSteamCell;
         private DetectionPhase _phase;
 
@@ -148,7 +150,6 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             if (_head) _headPose = _head.localRotation;
             _posed = true;
             float lift = flying ? Mathf.Sin(t * (saw ? 4.2f : 1.95f)) * (saw ? .026f : .042f) : 0f;
-            if (_type == EnemyType.Chef) lift = .008f * _speed * Mathf.Sin(t * 28f);
             _body.position += Vector3.up * (lift * amount);
             float roll = -_bank * (saw ? 12f : flying ? 5f : 1.7f);
             float pitch = flying ? _speed * (saw ? 7f : 3f) : 0f;
@@ -176,7 +177,6 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             _speed = Mathf.Lerp(_speed, pace, blend);
             _bank = Mathf.Lerp(_bank, turn, blend);
             _acceleration = Mathf.Lerp(_acceleration, Mathf.Clamp((_speed - oldSpeed) / dt, -1f, 1f), blend);
-            _stride = Mathf.Repeat(_stride + context.Agent.velocity.magnitude * dt * 13f, Mathf.PI * 2f);
             _bodyPose = _body.localRotation;
             _bodyPosition = _body.localPosition;
             if (_head) _headPose = _head.localRotation;
@@ -184,10 +184,16 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
             if (chef)
             {
-                float ripple = Mathf.Sin(_stride);
-                float bodyWeight = attacking ? .25f : 1f;
-                BodyMotion(Mathf.Abs(ripple) * .012f * _speed, -_bank * 2f + ripple * 1.25f * _speed,
-                    _acceleration * 3.6f + Mathf.Cos(_stride * 2f) * 1.1f * _speed, amount * bodyWeight);
+                // Keep track rotation in the animation. Filter only the chassis while rolling.
+                bool rolling = !attacking && _speed > .03f;
+                if (rolling && _chefRolling)
+                {
+                    _chefRotation = Quaternion.Slerp(_chefRotation, _bodyPose, 1f - Mathf.Exp(-5f * dt));
+                    _body.localRotation = Quaternion.Slerp(_bodyPose, _chefRotation, Mathf.SmoothStep(0f, 1f, _speed * 6f));
+                }
+                else _chefRotation = _bodyPose;
+                _chefRolling = rolling;
+                BodyMotion(0f, -_bank * 1.1f, _acceleration * 1.35f, amount * (attacking ? .25f : 1f));
                 ScanHead(t, dt, amount, attacking);
                 if (!attacking) VentSteam();
             }

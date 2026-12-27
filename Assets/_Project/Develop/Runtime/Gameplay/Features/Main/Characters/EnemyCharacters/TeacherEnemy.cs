@@ -15,13 +15,13 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         private const float AimTurnSpeed = 54f;
         private readonly Queue<AimSample> _aimHistory = new Queue<AimSample>(24);
         private readonly RaycastHit[] _beamHits = new RaycastHit[32];
-        private Transform _optic;
+        private Transform _optic, _head;
         private CharacterController _player;
         private LineRenderer[] _lines;
         private Vector3[][] _shape, _points;
         private HitImpactService _effects;
         private Vector3 _aim, _direction, _lastMark, _lastNormal;
-        private Quaternion _opticRest;
+        private float _headWeight;
         private float _elapsed, _lostSight, _nextAimSample, _savedAnimatorSpeed, _nextMark;
         private Collider _surface;
         private float _nextSpark;
@@ -42,6 +42,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             foreach (var t in GetComponentsInChildren<Transform>(true))
                 if (t.name == "VFX_OpticBeam") { _optic = t; break; }
             if (!_optic) return;
+            for (var joint = _optic.parent; joint; joint = joint.parent)
+                if (joint.name == "Head") { _head = joint; break; }
             _lines = _optic.GetComponentsInChildren<LineRenderer>(true);
             _shape = new Vector3[_lines.Length][];
             _points = new Vector3[_lines.Length][];
@@ -66,8 +68,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         {
             if (!_optic || !Context.Player || Firing) return;
             _aim = AimPoint;
-            _direction = (_aim - _optic.position).normalized;
-            _opticRest = _optic.localRotation;
+            _direction = AimDirection(_aim);
             _elapsed = _lostSight = _nextAimSample = _nextMark = 0f;
             _aimHistory.Clear();
             _savedAnimatorSpeed = Animator.speed;
@@ -80,17 +81,46 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             _ticks = 0;
             _surface = null;
             _nextSpark = 0;
+            Sounds?.Engage();
             Firing = true;
         }
 
-        private void OnDisable() => StopBeam();
+        private void OnDisable()
+        {
+            _headWeight = 0f;
+            StopBeam();
+        }
+
+        // The lens sits above the neck pivot. Compensate for that offset so
+        // pitching the entire head keeps the sight line on the tracked point.
+        private Vector3 AimDirection(Vector3 point)
+        {
+            if (!_head) return (point - _optic.position).normalized;
+            Vector3 delta = point - _head.position;
+            float distance = delta.magnitude;
+            if (distance < .001f) return _optic.forward;
+            Vector3 offset = Quaternion.Inverse(_optic.rotation) * (_optic.position - _head.position);
+            float elevation = Mathf.Asin(Mathf.Clamp(delta.y / distance, -1f, 1f))
+                            - Mathf.Asin(Mathf.Clamp(offset.y / distance, -1f, 1f));
+            elevation = Mathf.Clamp(elevation, -1.39626f, 1.39626f);
+            delta.y = 0f;
+            Vector3 flat = delta.sqrMagnitude > .000001f ? delta.normalized : transform.forward;
+            return flat * Mathf.Cos(elevation) + Vector3.up * Mathf.Sin(elevation);
+        }
+
+        private void PoseHead(Vector3 direction, float weight)
+        {
+            if (!_head || weight <= 0f || direction.sqrMagnitude < .5f) return;
+            var correction = Quaternion.LookRotation(direction, transform.up) * Quaternion.Inverse(_optic.rotation);
+            _head.rotation = Quaternion.Slerp(Quaternion.identity, correction, weight) * _head.rotation;
+        }
 
         internal void StopBeam()
         {
             if (Firing)
             {
+                Sounds?.EndAttack();
                 if (Animator) Animator.speed = _savedAnimatorSpeed;
-                if (_optic) _optic.localRotation = _opticRest;
                 _aimHistory.Clear();
             }
             Firing = false;
@@ -101,9 +131,23 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         protected override void LateUpdate()
         {
             base.LateUpdate();
-            if (!Firing) return;
+            if (!_optic || Context == null || !IsAlive || IsGameplaySuspended || !Context.Player)
+            {
+                _headWeight = 0f;
+                if (Firing) StopBeam();
+                return;
+            }
+            if (!Firing)
+            {
+                var pose = Animator.GetCurrentAnimatorStateInfo(0);
+                bool charging = pose.IsName("Attack") && pose.normalizedTime < FireTime;
+                _headWeight = Mathf.MoveTowards(_headWeight, charging ? 1f : 0f, Time.deltaTime * 4f);
+                if (charging) _direction = AimDirection(AimPoint);
+                PoseHead(_direction, Mathf.SmoothStep(0f, 1f, _headWeight));
+                return;
+            }
             var state = Animator.GetCurrentAnimatorStateInfo(0);
-            if (!IsAlive || IsGameplaySuspended || !Context.Player || !state.IsName("Attack"))
+            if (!state.IsName("Attack"))
             {
                 StopBeam();
                 return;
@@ -139,15 +183,16 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
             while (_aimHistory.Count > 0 && _aimHistory.Peek().At <= _elapsed)
                 _aim = _aimHistory.Dequeue().Point;
-            Vector3 desired = (_aim - origin).normalized;
+            Vector3 desired = AimDirection(_aim);
             if (desired.sqrMagnitude < .5f || _direction.sqrMagnitude < .5f) { StopBeam(); return; }
             _direction = Vector3.RotateTowards(_direction, desired, AimTurnSpeed * Mathf.Deg2Rad * dt, 0f);
             Vector3 turn = _direction;
             turn.y = 0f;
             RotateTowards(turn, dt);
-            Vector3 dir = _direction;
+            _headWeight = 1f;
+            PoseHead(_direction, 1f);
             origin = _optic.position;
-            _optic.rotation = Quaternion.LookRotation(dir);
+            Vector3 dir = _head ? _optic.forward : _direction;
             bool contact = Trace(origin, dir, Mathf.Infinity, out RaycastHit hit);
             float distance = contact ? hit.distance : 3000f;
             for (int i = 0; i < _lines.Length; i++)

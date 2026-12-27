@@ -41,6 +41,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         internal void CancelVolley()
         {
             if (_attack == null) return;
+            Sounds?.EndAttack();
             _attack = null;
             _left.SetStream(false);
             _right.SetStream(false);
@@ -49,6 +50,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         internal void StartVolley(RangedBurstBehaviorConfig config, HitImpactService impacts)
         {
             if (!HasPair || !IsAlive || IsGameplaySuspended) return;
+            Sounds?.Engage();
             _attack = config;
             _impacts = impacts;
             _damageBudget = config.Damage;

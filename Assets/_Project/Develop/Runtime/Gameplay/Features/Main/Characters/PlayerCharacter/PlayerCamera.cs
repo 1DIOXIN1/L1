@@ -139,11 +139,11 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             if (_controller == null || _player == null || _player.IsControlLocked)
                 return;
 
-            IsAiming = _input.IsAimHeld;
+            IsAiming = !_player.UsingSupply && _input.IsAimHeld;
             _controller.Tick(
                 _input.LookDelta,
                 IsAiming,
-                _input.IsShootHeld,
+                !_player.UsingSupply && _input.IsShootHeld,
                 _player.PlanarMoveDirection,
                 Time.deltaTime);
         }

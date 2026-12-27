@@ -323,6 +323,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bd4dbe76ee298fd4284d3c2c383a2bcb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 411067041116909041}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bd4dbe76ee298fd4284d3c2c383a2bcb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5338325972040664273}
   m_SourcePrefab: {fileID: 100100000, guid: bd4dbe76ee298fd4284d3c2c383a2bcb, type: 3}
 --- !u!4 &98471922389920618 stripped
 Transform:
@@ -997,6 +1000,27 @@ MonoBehaviour:
   graphicShader: {fileID: 4800000, guid: 92e9f1ae0236a344785f4bda4e715db1, type: 3}
   painterlyShader: {fileID: 4800000, guid: 2f198546a95918b4aacff99e79244e66, type: 3}
   brush: {fileID: 2800000, guid: ee98ac25d026a08439d240ae2fc1d872, type: 3}
+--- !u!114 &5338325972040664273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 726776213298147792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc8e4ee4cbd13d14c95e1eb425844e0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  motor: {fileID: 8300000, guid: deeb3bdea788e7340999b773f0ce4013, type: 3}
+  spot: {fileID: 8300000, guid: bb19a2a45c5fde445843cfaede03e2cd, type: 3}
+  powerOff: {fileID: 8300000, guid: 92750e196fc9f914795f00a4fc080deb, type: 3}
+  windup: {fileID: 8300000, guid: 3d923147fefc8f2409de159a8c08e729, type: 3}
+  sustain: {fileID: 8300000, guid: 8c8ce1b09c854ba4ebfa92778dd70a2a, type: 3}
+  release: {fileID: 8300000, guid: b58831f2812067c4aa87eb0636623543, type: 3}
+  dash: {fileID: 0}
+  driveGain: 0.14
+  attackGain: 0.29
 --- !u!4 &756623296949023424 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8334053852215656895, guid: bd4dbe76ee298fd4284d3c2c383a2bcb, type: 3}

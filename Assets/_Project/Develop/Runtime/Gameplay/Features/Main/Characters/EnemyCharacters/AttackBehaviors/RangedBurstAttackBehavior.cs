@@ -137,6 +137,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
         private void BeginAttack()
         {
+            _enemy.Sounds?.Charge();
             _presentation.NotifyAttackStarted();
             _awaitingAnimFire = true;
             _waitingAttackEnd = false;
@@ -146,6 +147,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
         private void CancelAttack()
         {
+            _enemy.Sounds?.EndAttack();
             if (_enemy is GuardEnemy guard) guard.CancelVolley();
             _burstTimer = 0f;
             _animFireTimeout = 0f;
@@ -175,6 +177,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
         private void CompleteAttackCycle()
         {
+            _enemy.Sounds?.EndAttack();
             _waitingAttackEnd = false;
             _attackCooldown = _config.AttackCooldown;
             if (_enemy is TeacherEnemy teacher) teacher.StopBeam();

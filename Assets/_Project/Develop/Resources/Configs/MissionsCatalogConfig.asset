@@ -37,3 +37,15 @@ MonoBehaviour:
       _role: 1
       _type: 1
       _targetId: test_case_2
+  - _id: School
+    _displayName: ШКОЛА
+    _sceneName: School
+    _prerequisiteMissionId:
+    _primarySteps:
+    - _id: school_archive
+      _title: Архив лицея
+      _description: Заберите модуль данных в серверной. Спуск в подвал у южной лестницы.
+      _role: 0
+      _type: 1
+      _targetId: school_archive
+    _optionalObjectives: []

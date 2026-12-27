@@ -22,6 +22,7 @@ namespace _Project.Develop.Runtime.Configs.Meta.Characters.Player
         public AudioClip[] shotgunShots;
         public AudioClip[] discharges;
         public AudioClip[] shellInserts;
+        public AudioClip shellGate;
         public AudioClip shellLock;
         public AudioClip draw;
         [Header("Combat in world space")]

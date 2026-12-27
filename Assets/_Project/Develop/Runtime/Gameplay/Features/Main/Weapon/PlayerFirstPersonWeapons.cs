@@ -34,6 +34,17 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
         private bool _holsteringForPhone;
 
+        internal bool CanPresentSupply => !_phonePresented && !_holsteringForPhone && !_holstering &&
+            !_reloading && _pendingShockerShot == null;
+
+        internal void SetSupplyPresented(bool presented)
+        {
+            _visible = !presented && !_phonePresented && _player && !_player.IsControlLocked && _player.CurrentHealth > 0;
+            if (_visible && !_holsteringForPhone) ActivateRequested();
+            else _active?.SetVisible(false);
+            if (_legacy) _legacy.SetActive(_visible && _active == null);
+        }
+
         public float BeginPhoneHolster()
         {
             _pendingShockerShot = null;
@@ -55,7 +66,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             bool redraw = !presented && (_phonePresented || _holsteringForPhone);
             _holsteringForPhone = false;
             _phonePresented = presented;
-            _visible = !presented && _player != null && !_player.IsControlLocked && _player.CurrentHealth > 0;
+            _visible = !presented && _player != null && !_player.UsingSupply && !_player.IsControlLocked && _player.CurrentHealth > 0;
             if (redraw && _visible)
             {
                 ActivateRequested();
@@ -63,7 +74,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             }
 
             _active?.SetVisible(_visible);
-            if (_legacy != null) _legacy.SetActive(!presented);
+            if (_legacy != null) _legacy.SetActive(!presented && !_player.UsingSupply);
         }
         private bool _holstering;
         private bool _reloading;
@@ -139,7 +150,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             }
 
             if (_legacy != null)
-                _legacy.SetActive(!_phonePresented && _active == null);
+                _legacy.SetActive(!_player.UsingSupply && !_phonePresented && _active == null);
 
             if (_active == null || !_visible || _active == _requested)
             {
@@ -221,7 +232,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
 
             bool jumped = _lastJumpSequence != _player.JumpSequence;
             _lastJumpSequence = _player.JumpSequence;
-            bool visible = !_phonePresented && !_player.IsControlLocked && _player.CurrentHealth > 0;
+            bool visible = !_player.UsingSupply && !_phonePresented && !_player.IsControlLocked && _player.CurrentHealth > 0;
             if (_visible != visible)
             {
                 _visible = visible;
@@ -352,7 +363,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Weapon
             }
 
             if (_legacy != null)
-                _legacy.SetActive(!_phonePresented);
+                _legacy.SetActive(!_player.UsingSupply && !_phonePresented);
         }
 
         private sealed class Kit

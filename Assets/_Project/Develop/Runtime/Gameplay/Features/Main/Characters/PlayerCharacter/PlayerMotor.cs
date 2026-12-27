@@ -39,6 +39,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             SnapToGround();
         }
 
+        public bool HasStimulant => Time.time < _freeSprintUntil;
         public float Stamina => _stamina;
         public float MaxStamina => _config.MaxStamina;
         public bool IsSliding => _slideTime > 0f;

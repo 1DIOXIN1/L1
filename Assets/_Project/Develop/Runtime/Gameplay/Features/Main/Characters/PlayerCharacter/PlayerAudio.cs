@@ -20,6 +20,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
         private int _lastRifleShot = -1, _lastPistol = -1, _lastShotgun = -1, _lastZap = -1;
         private int _lastQuietRifle = -1, _lastQuietPistol = -1, _lastInsert = -1;
         private int _loaded;
+        private uint _gateRevision;
         private ShellReloadStage _lastShellStage;
         private int _lastJump = -1;
         private int _lastLanding = -1;
@@ -42,6 +43,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             if (weapon != null && _weapon != null && weapon != _weapon)
                 Play(_config.draw, _config.ReloadVolume * .54f);
             _wasReloading = false;
+            _gateRevision = uint.MaxValue;
             _lastShellStage = ShellReloadStage.None;
             _loaded = weapon?.Ammo ?? 0;
             _weapon = weapon;
@@ -88,6 +90,19 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.PlayerChara
             bool reloading = _weapon != null && _weapon.IsReloading;
             if (_weapon is Weapon.Weapon gun && gun.Type == WeaponType.Shotgun)
             {
+                if (gun.CurrentShellStage == ShellReloadStage.Start && _lastShellStage != ShellReloadStage.Start)
+                    Play(_config.draw, _config.ReloadVolume * .39f);
+
+                // SG_LoadingGate begins opening at frame 10 of the 32-frame insert loop.
+                // Each consecutive insert has a new revision, even without a stage change.
+                if (gun.CurrentShellStage == ShellReloadStage.Insert &&
+                    gun.ShellReloadRevision != _gateRevision && gun.ShellStageProgress >= 10f / 32f)
+                {
+                    _gateRevision = gun.ShellReloadRevision;
+                    if (gun.ShellStageProgress < 31f / 48f)
+                        Play(_config.shellGate, _config.ReloadVolume);
+                }
+
                 // Seats are driven by the ammo commit. Cancelling an unseated shell stays silent.
                 if (gun.Ammo > _loaded && (reloading || _wasReloading))
                     Play(Choose(_config.shellInserts, ref _lastInsert), _config.ReloadVolume);

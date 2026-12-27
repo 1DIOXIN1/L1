@@ -33,7 +33,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Gadget
             var inventory = new MissionSupplyInventory(config.CapacityPerType, _container.Resolve<PlayerStateService>(),
                 _container.Resolve<PlayerDataProvider>(), _container.Resolve<CoroutinesPerformer>());
 
-            return new MissionSupplies(config, inventory, _container.Resolve<IInputService>(), player, emp);
+            return new MissionSupplies(config, inventory, _container.Resolve<IInputService>(), player, emp, camera.LookCamera.transform);
         }
 
         public IGadget CreateGadget(

@@ -99,9 +99,12 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         }
 
         private ShockerStunEffect _shockerStunInstance;
+        private EmpShutdown _shutdown;
+        private bool PowerCut => _shutdown != null && _shutdown.Active;
 
         [Header("Robot motion")]
         [SerializeField, Range(0, 1.5f)] private float motionWeight = 1f;
+        internal EnemyAudio Sounds { get; private set; }
         private EnemyPresence _presence;
 
         private EnemyContext _context;
@@ -169,6 +172,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             RegisterStates(StateMachine);
             StateMachine.Initialize(_context, EnemyStateId.Patrol);
 
+            Sounds = GetComponent<EnemyAudio>();
+            Sounds?.Bind(this);
             _presence = new EnemyPresence(this, Type, _attackBehaviorFactory.Impacts);
             InitializeHealth(preset);
             aiService.Register(this);
@@ -386,6 +391,16 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             }
         }
 
+        public void ApplyEmp(float duration, Material scan)
+        {
+            if (!_isInitialized || IsDead || duration <= 0f) return;
+            ApplyStun(duration);
+            if (_shockerStunInstance) _shockerStunInstance.StopImmediate();
+            _shutdown ??= new EmpShutdown(this, GetComponentInChildren<SkinnedMeshRenderer>(), scan);
+            _shutdown.Begin(duration);
+            SetDamageLight(0);
+        }
+
         public void ApplyStun(float duration, bool fromShocker = false, Camera view = null)
         {
             if (!_isInitialized || IsDead || duration <= 0f)
@@ -394,7 +409,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
             bool alreadyStunned = IsStunned;
             _stunUntil = Mathf.Max(_stunUntil, Time.time + duration);
 
-            if (fromShocker && shockerStunVfx != null && shockerStunPoints?.Length > 0)
+            if (fromShocker && !PowerCut && shockerStunVfx != null && shockerStunPoints?.Length > 0)
             {
                 if (_shockerStunInstance == null)
                     _shockerStunInstance = Instantiate(shockerStunVfx, transform, false);
@@ -419,6 +434,14 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         {
             if (!IsStunned)
                 return;
+
+            if (PowerCut)
+            {
+                bool wasLit = _shutdown.SensorsOn;
+                if (Time.time >= _stunUntil) _shutdown.Finish(false);
+                else _shutdown.Tick();
+                if (!PowerCut || wasLit != _shutdown.SensorsOn) SetDamageLight(0);
+            }
 
             NavMeshAgent agent = _context.Agent;
             if (Time.time < _stunUntil)
@@ -548,6 +571,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                 return;
 
             _presence?.Restore();
+            _shutdown?.Finish(true);
+            Sounds?.Shutdown();
             _isDeathSequenceRunning = true;
             SetDamageLight(-1f);
             if (_isInitialized && deathSmokeOrigin && Context.Player &&
@@ -727,6 +752,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
         private void SetDamageLight(float amount)
         {
             if (deathFadeRenderers == null || (damageFlash <= 0f && amount > 0)) return;
+            if (PowerCut) amount = 0;
             _flashUntil = amount > 0 ? Time.time + .062f : 0f;
             _damageBlock ??= new MaterialPropertyBlock();
             _faultSlots ??= new Material[deathFadeRenderers.Length][];
@@ -740,6 +766,23 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
                     Material mat = slots[i];
                     if (!mat) continue;
                     bool eye = IsEyeMaterial(mat) && mat.HasProperty(Glow) && mat.IsKeywordEnabled("_EMISSION");
+                    if (PowerCut)
+                    {
+                        bool lamp = eye || mat.IsKeywordEnabled("_EMISSION");
+                        bool blink = eye && _shutdown.SensorsOn;
+                        _damageBlock.Clear();
+                        if (mat.HasProperty(Glow))
+                            _damageBlock.SetColor(Glow, blink ? EyeSignal(1.35f) : Color.black);
+                        if (mat.HasProperty(Tint))
+                        {
+                            Color c = mat.GetColor(Tint);
+                            Color dim = c * (lamp ? (blink ? 1f : .012f) : .59f);
+                            dim.a = c.a;
+                            _damageBlock.SetColor(Tint, dim);
+                        }
+                        part.SetPropertyBlock(_damageBlock, i);
+                        continue;
+                    }
                     if (amount == 0)
                     {
                         if (eye)
@@ -777,7 +820,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Main.Characters.EnemyCharac
 
             _presence.Restore();
             UpdateStun();
-            if (!_isGameplaySuspended) UpdateDamageFeedback();
+            if (!_isGameplaySuspended && !PowerCut) UpdateDamageFeedback();
             else if (_flashUntil > 0f && Time.time >= _flashUntil) SetDamageLight(0);
 
             var chef = this as ChefEnemy;

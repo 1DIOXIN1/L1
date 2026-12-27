@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ca137a1858b4aa1a338cf88c3b68202, type: 3}
   m_Name: MissionSuppliesConfig
   m_EditorClassIdentifier: 
-  <CapacityPerType>k__BackingField: 3
+  <CapacityPerType>k__BackingField: 10
   <StartingAmount>k__BackingField: 3
   <MedkitHealing>k__BackingField: 40
   <EnergyDuration>k__BackingField: 8
@@ -20,8 +20,23 @@ MonoBehaviour:
   <EmpRadius>k__BackingField: 5
   <EmpThrowSpeed>k__BackingField: 13
   <EmpLiftSpeed>k__BackingField: 3
-  <EmpFlightTime>k__BackingField: 2.5
-  <EmpCollisionRadius>k__BackingField: 0.12
-  <EmpLaunchOffset>k__BackingField: {x: 0.38, y: -0.25, z: 0.65}
+  <EmpFlightTime>k__BackingField: 6
+  <EmpCollisionRadius>k__BackingField: 0.061
+  <EmpLaunchOffset>k__BackingField: {x: 0.0613, y: 0.0646, z: 0.2529}
+  <EmpCore>k__BackingField: {fileID: 2100000, guid: 99cbabc875b0d6a4bb251c76dfe97fd3, type: 2}
+  <EmpShutdownScan>k__BackingField: {fileID: 2100000, guid: 18a79ab2ecdb8ce4380f5001e9296426, type: 2}
+  <EmpWave>k__BackingField: {fileID: 2100000, guid: 8c0f10f47ca8c914e8043be52b8d7d7a, type: 2}
+  <StimScreen>k__BackingField: {fileID: 2100000, guid: a7fc7e031385eac40a45d9f7828e7fc4, type: 2}
+  <MedScreen>k__BackingField: {fileID: 2100000, guid: e02e92857db9dc3408c249b9c1ad9510, type: 2}
+  <EmpBlast>k__BackingField: {fileID: 8300000, guid: c47efefcdbbbb8a49b6679c9bf1f70cb, type: 3}
+  <EmpLever>k__BackingField: {fileID: 8300000, guid: 3403fe9dfb1e1784182310ac93f9ef7f, type: 3}
+  <EmpField>k__BackingField: {fileID: 8300000, guid: 7cd66e273884fb14a99ebbf41b0723b6, type: 3}
+  <EmpThrow>k__BackingField: {fileID: 8300000, guid: ad651623d6b5f2044a5e303f8f4a2d5f, type: 3}
+  <StimUse>k__BackingField: {fileID: 8300000, guid: dfb054095585da243a62f635aac1e243, type: 3}
+  <MedUse>k__BackingField: {fileID: 8300000, guid: b5dbe29382ca4b54daf8f9c9ba556b0d, type: 3}
+  <MedkitView>k__BackingField: {fileID: 4746307508783829748, guid: 3009f5543da48a44e8056f946f850c44, type: 3}
+  <StimView>k__BackingField: {fileID: 2956375632570640369, guid: aa0664336e52f9947bf10119b5cc3fcd, type: 3}
+  <EmpView>k__BackingField: {fileID: 3314412916870755720, guid: 40fe987a27258c14b89742bc95b2f1d3, type: 3}
+  <EmpImpact>k__BackingField: {fileID: 2980523106036071391, guid: b5d707cbc0b119d4097cf859ac7594b0, type: 3}
   <EmpProjectile>k__BackingField: {fileID: 100001, guid: 4175e3efc7aa4b7cae1a41d137f9c84a, type: 3}
   <EmpTrajectory>k__BackingField: {fileID: 100003, guid: ee3b5786c84e47bfa94dd3ddb55a2df6, type: 3}

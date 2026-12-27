@@ -171,9 +171,6 @@ namespace _Project.Develop.Runtime.Utilities.InputManagement
             if (Input.GetKeyDown(KeyCode.R))
                 Reload?.Invoke();
 
-            if (Input.GetKeyDown(KeyCode.G))
-                UseGadget?.Invoke();
-
             if (Input.GetKeyDown(KeyCode.F))
             {
                 InteractPressed?.Invoke();
